@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<title>行为心理 · 事例分析</title>
+<style>
+  :root{
+    --ink:#1d1d1f; --ink2:#4a4a52; --muted:#8a8a94; --line:#e3e0d8;
+    --bg:#f6f4ef; --card:#fff; --accent:#3b5bdb; --accent2:#eef1ff;
+    --quote:#fbf7ee; --ok:#1c7c46;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;display:flex;flex-direction:column;height:100dvh;height:100vh;
+    background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    overscroll-behavior:none;
+  }
+  header{
+    flex:0 0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background:rgba(246,244,239,.94);backdrop-filter:saturate(180%) blur(8px);
+    border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:8px;
+  }
+  header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.3px}
+  header .ver{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+  main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 20px}
+  .intro{color:var(--ink2);font-size:14.5px;line-height:1.7;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .intro b{color:var(--ink)}
+  .intro ul{margin:8px 0 0;padding-left:18px}
+  .intro li{margin:4px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 6px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .card h2{font-size:16.5px;margin:0 0 2px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+  .card h2 .no{color:var(--accent);font-weight:800;font-size:14px}
+  .card .src{font-size:12px;color:var(--muted);font-weight:400}
+  .card blockquote{margin:10px 0;padding:10px 12px;background:var(--quote);border-left:3px solid #e0c9a6;border-radius:0 8px 8px 0;font-size:14.5px;color:#4b4132;line-height:1.7}
+  .card blockquote .lb{display:block;font-size:11.5px;color:#9a8c73;letter-spacing:1px;margin-bottom:3px}
+  .row{margin:10px 0}
+  .row .k{font-size:12.5px;color:var(--accent);font-weight:700;letter-spacing:.5px;display:block;margin-bottom:2px}
+  .row p{margin:0;font-size:14.5px;color:var(--ink2);line-height:1.75}
+  .row ol{margin:2px 0 0;padding-left:20px}
+  .row li{font-size:14.5px;color:var(--ink2);line-height:1.7;margin:3px 0}
+  mark{background:#fff0b8;color:inherit;border-radius:3px;padding:0 1px}
+  .empty{color:var(--muted);font-size:14.5px;padding:8px 2px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--ink2)}
+  footer{
+    flex:0 0 auto;background:rgba(246,244,239,.97);backdrop-filter:saturate(180%) blur(8px);
+    border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .bar{display:flex;gap:8px;margin-bottom:8px}
+  .bar button{
+    flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);
+    font-size:15px;font-weight:600;padding:11px 0;border-radius:11px;font-family:inherit;
+  }
+  .bar button:active{transform:scale(.98);background:#f0eee8}
+  .bar .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bar .primary:active{background:#2f4bc4}
+  textarea{
+    width:100%;display:block;resize:none;border:1px solid var(--line);border-radius:12px;
+    background:#fff;color:var(--ink);font:16px/1.55 inherit;padding:11px 12px;
+    min-height:52px;max-height:30vh;overflow-y:auto;
+  }
+  textarea:focus{outline:none;border-color:#b9c3f0;box-shadow:0 0 0 3px #e7ebff}
+  .tip{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
+  @media (max-width:360px){
+    header h1{font-size:16px}
+    .bar button{font-size:14px;padding:10px 0}
+    .card blockquote{font-size:14px}
+  }
+  @media (min-width:700px){
+    main{max-width:760px;margin:0 auto;width:100%}
+    footer{position:sticky;bottom:0}
+    footer .bar,footer textarea{max-width:760px;margin-left:auto;margin-right:auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>行为心理 · 事例分析</h1>
+  <span class="ver">v1.0 · 2026-12-11</span>
+</header>
+
+<main id="out">
+  <div class="intro" id="intro">
+    <b>把事说清楚，我帮你从书里找对应原理。</b>
+    <ul>
+      <li>谁、在哪、说了什么、做了什么</li>
+      <li>你当时是什么感觉（被冒犯、被裹挟、说不出的不舒服）</li>
+      <li>你想要什么：看懂他为什么这样，还是想好怎么应对</li>
+    </ul>
+    <div class="chips">
+      <span class="chip">推销的人一直逼我当场定</span>
+      <span class="chip">群里一群人围攻一个人</span>
+      <span class="chip">领导说就这样，我不敢提</span>
+    </div>
+  </div>
+  <div id="results"></div>
+</main>
+
+<footer>
+  <div class="bar">
+    <button id="btnQ" class="primary">查询</button>
+    <button id="btnD">下载</button>
+    <button id="btnC">清屏</button>
+  </div>
+  <textarea id="q" rows="2" placeholder="描述发生了什么……"></textarea>
+  <div class="tip">查询结果都留在记录里，按「下载」一次存下</div>
+</footer>
+
+<script>
+const KB = [
+{
+ id:"congcong", name:"从众", book:"社会心理学（迈尔斯 第8版）", chapter:"第6章 从众",
+ quote:"尽管有些人从来不从众，但四分之三的人至少有过一次从众行为。研究发现有37%的回答是从众的",
+ example:"会上没人吭声，你先说一句「我觉得这样不合适」，接着几个人附和，原本犹豫的人也跟着表态；反过来，前五个人都说「没问题」，你也会把话咽回去。",
+ motive:"人在拿不准的时候，会把别人的判断当成信息来源（信息影响）；同时又不想显得不合群（规范影响）。群体越一致、越在意别人怎么看，从众就越强。",
+ strategy:["先私下写下自己的判断，再听别人怎么说，别让第一轮发言替你定调。","开会时先独立写、再轮流说，别让第一个说话的人定方向。","多问一句：如果只有我一个人，我会怎么判断？"],
+ keywords:["从众","随大流","跟风","附和","大家","不吭声","沉默","群体压力","开会","都这么说","不敢说","少数服从","没意见"]
+},
+{
+ id:"fuCONG", name:"服从权威", book:"社会心理学（迈尔斯 第8版）", chapter:"第6章 从众 · 米尔格拉姆实验",
+ quote:"将近2/3的实验者完全服从了指令",
+ example:"领导在群里说「就这么办」，明知有问题也没人提；穿制服的、挂头衔的开口，比十页材料都管用。",
+ motive:"面对权威，人会把责任让渡出去，觉得「我只是执行」，这样判断的担子就轻了。",
+ strategy:["先问清责任：出了事是执行的人担，还是下指令的人担。","口头指令先记录再执行，重要的事要书面。","分开「职位权力」和「专业判断」：头衔大，不代表这件事上说得对。"],
+ keywords:["权威","领导","上司","服从","命令","头衔","专家","指示","执行","不敢提","照做","上级","规定","必须"]
+},
+{
+ id:"guijin", name:"基本归因错误", book:"社会心理学（迈尔斯 第8版）", chapter:"第3章 社会信念与判断",
+ quote:"这种个体在归因时低估情境因素作用的倾向，被李• 罗斯（Ross，1977)称为基本归因错误",
+ example:"同事迟到，第一反应是「这人不靠谱」；自己迟到，是因为堵车。别人做错是本性，自己做错是环境。",
+ motive:"把行为归到人品上比归到情境上省事，也让人更有掌控感。",
+ strategy:["评价别人前补一条情境假设：他是不是被时间、任务、资源卡住了。","对事不对人：说具体行为，不给人格下结论。","别人一句话定义你时，主动把背景讲出来。"],
+ keywords:["归因","甩锅","人品","误解","误会","背后议论","指责","冤枉","性格问题","就是他","印象差"]
+},
+{
+ id:"shouyin", name:"首因效应", book:"社会心理学（迈尔斯 第8版）", chapter:"第9章 偏见",
+ quote:"最先出现的信息最具说服力。第一印象很重要。",
+ example:"第一次见面迟到十分钟，后面再守时也难改印象；汇报先讲结论，再解释过程，效果完全不同。",
+ motive:"人脑懒得反复修正，最先到的信息成了后面判断的锚。",
+ strategy:["重要场合的第一句话、第一张图，先给结论和态度。","被贴了负面标签别急着解释，用一次明确的反例覆盖它。","听别人介绍谁时提醒自己：这是第一印象，不是全部。"],
+ keywords:["第一印象","初次见面","见面","印象","先入为主","标签","名声","出道","一上来"]
+},
+{
+ id:"guanghuan", name:"信任光环", book:"社会心理学（迈尔斯 第8版）", chapter:"第7章 说服 · 权威暗示",
+ quote:"如果是由于在信任光环的笼罩下，维修工人的制服和医生的头衔迫使我们无条件地赞成",
+ example:"穿工装、挂工牌、说几个专业词，报价就能高一截；「专家说」三个字能压住一场争论。",
+ motive:"权威符号替人省掉核实成本，大脑默认「有身份＝有本事」。",
+ strategy:["先看资质和证据，再看制服和头衔。","问一句：这件事有没有可核对的数据或案例？","对「内部消息」「专家都说」这种话，先当待验证的信息。"],
+ keywords:["专家","头衔","制服","权威","身份","医生","老师","专业人士","相信","证照","资质","工牌","穿工装"]
+},
+{
+ id:"keban", name:"刻板印象", book:"社会心理学（迈尔斯 第8版）", chapter:"第9章 偏见",
+ quote:"当刻板印象是过度概括或明显不对的时候就会出问题。",
+ example:"「东北人都能喝」「年轻人吃不了苦」「干这行的都油」——一句话就把一个人归了类。",
+ motive:"把人分类能省认知成本，但概括过头就会漏掉个体差异。",
+ strategy:["评价具体的人时，用具体事实替换群体标签。","被人贴标签时，回一件具体的事：这次我做了什么，你可以看。","听到自己在说「都」「总是」时，停下来找反例。"],
+ keywords:["刻板","标签","偏见","歧视","地域","群体","一概而论","分类","都这样","东北","年轻人","外地人"]
+},
+{
+ id:"qgett", name:"去个体化", book:"社会心理学（迈尔斯 第8版）", chapter:"第8章 群体影响",
+ quote:"高水平的社会唤起与责任扩散的结合有可能使人们放弃自己的道德约束或者丧失自己的个性。",
+ example:"一群人在群里围攻一个人，单拎出谁都不好意思说那么重的话；匿名账号骂人比当面狠。",
+ motive:"人多、匿名、情绪被煽起来时，自我约束会松，责任被摊薄。",
+ strategy:["不在情绪最高点、不在群里公开处决一个人。","重话说当面或单独说，别借群体的气势。","看到群里一边倒时，先退出十分钟再决定跟不跟。"],
+ keywords:["群体","匿名","网暴","围攻","骂人","起哄","群里","人多","一起","跟风骂","刷屏","人肉"]
+},
+{
+ id:"zeren", name:"责任扩散", book:"社会心理学（迈尔斯 第8版）", chapter:"第8章 群体影响 / 第12章 利他",
+ quote:"社会懈怠实验表明群体能扩散责任。一旦唤起和责任扩散结合到一起，常规的约束就会变小",
+ example:"路边有人倒地，围了一圈没人打120，每个人都以为别人会打。",
+ motive:"责任被在场的人数分摊，「总有人会管」就成了不动手的理由。",
+ strategy:["需要帮忙时指定一个人：「穿蓝衣服的先生，请您打120。」","自己在场就做那个被指定的人，别等别人。","团队任务明确到人，别留「大家一起」的模糊地带。"],
+ keywords:["责任","旁观","帮助","帮忙","见义勇为","没人管","大家一起","推卸","推给我","甩责任","出事"]
+},
+{
+ id:"leibang", name:"断言·重复·传染", book:"乌合之众（勒庞）", chapter:"第二卷 群体的意见与信念",
+ quote:"夸大其辞、言之凿凿、不断重复，绝对不以说理的方式证明任何事情，是说服群众的不二法门。",
+ example:"短视频里一句话反复喊，配上大字幕和音乐，看多了就信了；谣言越简短越容易传开。",
+ motive:"群体要的是情绪和确定性，不是论证；重复制造熟悉感，熟悉感又被当成真实。",
+ strategy:["反复出现的口号，先找原始出处和数据。","把「大家都这么说」翻译成「谁最先说的」。","隔一天再判断，别在情绪被点着时下结论。"],
+ keywords:["宣传","谣言","口号","煽动","短视频","洗脑","传销","说服","群体","都说","重复","传开","标题党"]
+},
+{
+ id:"huihui", name:"互惠规范", book:"社会心理学（迈尔斯 第8版）", chapter:"第12章 利他",
+ quote:"研究帮助行为的研究者们确认了两种驱动利他主义的社会规范：互惠规范和社会责任规范。",
+ example:"先塞给你小样、先帮个小忙，再提要求；收了礼就不好意思拒绝。",
+ motive:"受人好处会生出亏欠感，还人情是被社会认可的事。",
+ strategy:["分清「人情」和「交易」：小恩小惠不等于你必须答应大事。","当场把话说明：「东西我收下，事我按规矩办。」","对突然的热情多问一句：他图什么？"],
+ keywords:["人情","送礼","小恩小惠","亏欠","回礼","帮忙","请客","互惠","送东西","不收不好","欠人情","先给","送我","送了我","不信任","欠"]
+},
+{
+ id:"chengnuo", name:"承诺与一致", book:"社会心理学（迈尔斯 第8版）", chapter:"第4章 行为和态度",
+ quote:"聪明的说客们往往知道这一点。销售员所提的问题往往会鼓励我们对其所推销的东西做积极的评价",
+ example:"先用几个小问题让你答「是」，再提大要求；公开表过态，后面就不好反悔。",
+ motive:"人要保持前后一致，公开承诺等于把面子押了上去。",
+ strategy:["大决定前别轻易公开表态，给自己留改主意的空间。","被追问「你不是说过吗」，就答：当时信息不全，现在改了。","先小后大的请求，第二次可以直接拒绝。"],
+ keywords:["承诺","答应","表态","不好意思","反悔","销售","推销","人情绑架","当场","逼我","定金","说好了","不买","就说不"]
+},
+{
+ id:"shaoshu", name:"少数派影响", book:"社会心理学（迈尔斯 第8版）", chapter:"第8章 群体影响 · 一致性",
+ quote:"比起摇摆不定的少数派，那些坚持自己立场的少数派更具有影响力",
+ example:"开会讨论一个方案，只有你一个人觉得有问题。第一次说，没人接；第二次、第三次你还这么说，理由每次一样。慢慢地有人开始问细节，最后方案改了。",
+ motive:"少数派不靠人多，靠一致和坚持：立场稳、理由不摇摆，多数派就会怀疑自己是不是漏了什么。",
+ strategy:["只有你一个人反对时，把理由写下来，每次说法保持一致，别今天一个说法明天一个说法。","别把话说满也别改口，摆事实，剩下的交给时间。","多数派里有人开始动摇时，先看他说得有没有道理，别急着跟。"],
+ keywords:["少数派","少数","一个人反对","只有我反对","都说对","不敢说","坚持","影响","异议","反对"]
+},
+{
+ id:"wuzhu", name:"习得性无助", book:"社会心理学（迈尔斯 第8版）", chapter:"第2章 社会中的自我",
+ quote:"被关入笼内而无法逃避电击的狗，会习得一种无助感。",
+ example:"反复被否定、怎么做都不对之后，人就不试了，机会来了也躲。",
+ motive:"多次努力无效，人会从「这次不行」推成「永远不行」。",
+ strategy:["把大目标切小，先找回「我做得到」的体验。","记下每一次有效的行动，哪怕很小。","分开两件事：这件事我控制不了，不等于我什么都控制不了。"],
+ keywords:["无助","放弃","躺平","失望","没希望","努力没用","否定","挫折","怎么做都不对","算了"]
+},
+{
+ id:"kexindu", name:"可信度与说服", book:"社会心理学（迈尔斯 第8版）", chapter:"第7章 说服",
+ quote:"有关锻炼益处的报告如果来自皇家科学院或者国家科学院就要比来自小报让人觉得可信得多。",
+ example:"同样的建议，署名专家和匿名网友，信的人完全不是一个量级。",
+ motive:"人用来源的专业性和可信赖性，替代自己核实。",
+ strategy:["先看来源是谁、凭什么这么说。","警惕「专家」身份和话题不匹配。","重要信息找两个独立来源交叉验证。"],
+ keywords:["可信","专家","来源","消息","证据","权威","谣言","真假","新闻","听说","据说","网友"]
+},
+{
+ id:"jihua", name:"群体极化", book:"社会心理学（迈尔斯 第8版）", chapter:"第8章 群体影响",
+ quote:"研究者发现实际上是讨论加强了原本的主导观点",
+ example:"本来只是「有点担心」的一群人，聊完变成「必须马上处理」；同温层越聊越极端。",
+ motive:"讨论时听到的多是支持原有立场的信息，立场就被推得更远。",
+ strategy:["决策前让不同意见先发言，或用匿名方式收集。","给自己留一个「反方论证」的环节。","发现群里情绪在升级，就暂停讨论。"],
+ keywords:["群体","讨论","极化","越来越","极端","同温层","群聊","升级","越说越","气氛","吵起来"]
+},
+{
+ id:"ganran", name:"情绪传染", book:"乌合之众（勒庞）", chapter:"第一卷 群体的一般特征",
+ quote:"在群体中，每种感情和行动都有传染性",
+ example:"一个群里有人先发火，几句话之后所有人都开始骂；现场有人哭，旁边的人也跟着掉眼泪。",
+ motive:"情绪是会传染的：在群体里，人容易放弃自己的节奏，跟着最强烈的那个情绪走，而且会被放大。",
+ strategy:["发现自己情绪被带起来时，先离开现场或退出群聊十分钟。","在群里先看事实，再看情绪；别在第一波愤怒里表态。","要影响一群人，先稳住自己的语气，情绪比道理传得快。"],
+ keywords:["情绪","传染","感染","愤怒","带节奏","群情","激动","哭","气氛","吵架","跟风"]
+}
+];
+
+
+const $ = s => document.querySelector(s);
+const out = $('#results'), intro = $('#intro'), ta = $('#q');
+const KEY_SRC = ['book','chapter'];
+
+function strip(s){ return s.replace(/[\s，。！？、,.!?;；:："'“”‘’「」（）()【】—…·]/g,''); }
+function grams(s){
+  s = strip(s).toLowerCase();
+  const set = new Set();
+  for(let i=0;i<s.length-1;i++) set.add(s.slice(i,i+2));
+  return set;
+}
+function scoreEntry(e, q){
+  const ql = q.toLowerCase();
+  let s = 0;
+  for(const k of e.keywords){
+    if(ql.includes(k)) s += 8;
+    else if(k.length>=2 && ql.includes(k.slice(0,2))) s += 2;
+  }
+  if(ql.includes(e.name)) s += 25;
+  const qg = grams(q);
+  let ov = 0;
+  for(const g of grams(e.name + e.example + e.motive + e.strategy.join('') + e.chapter)) if(qg.has(g)) ov++;
+  s += ov * 1.6;
+  let ov2 = 0;
+  for(const g of grams(e.quote)) if(qg.has(g)) ov2++;
+  s += ov2 * 0.5;
+  return s;
+}
+function pickTop(q, n=3){
+  const scored = KB.map(e => ({e, s: scoreEntry(e, q)})).sort((a,b)=>b.s-a.s);
+  const best = scored[0] ? scored[0].s : 0;
+  if(best < 5) return [];
+  return scored.filter(x => x.s >= Math.max(4, best*0.3)).slice(0, n).map(x => x.e);
+}
+function esc(s){ return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function mark(s, q){
+  const kws = KB.flatMap(e=>e.keywords).filter(k => q.includes(k)).sort((a,b)=>b.length-a.length);
+  let h = esc(s);
+  for(const k of kws.slice(0,12)){
+    if(!k) continue;
+    h = h.split(esc(k)).join('<mark>'+esc(k)+'</mark>');
+  }
+  return h;
+}
+function render(q, list){
+  if(!list.length){
+    out.innerHTML = '<div class="empty">没有匹配到明确的原理。换个说法再试：把「谁做了什么、你什么感受」写具体，或者点上面的示例。</div>';
+    return;
+  }
+  out.innerHTML = '';
+  list.forEach((e, i) => {
+    const el = document.createElement('article');
+    el.className = 'card';
+    el.innerHTML =
+      '<h2><span class="no">'+(i+1)+'</span>'+esc(e.name)+
+      '<span class="src">'+esc(e.book)+' · '+esc(e.chapter)+'</span></h2>'+
+      '<blockquote><span class="lb">书中原文</span>'+mark(e.quote, q)+'</blockquote>'+
+      '<div class="row"><span class="k">事例</span><p>'+mark(e.example, q)+'</p></div>'+
+      '<div class="row"><span class="k">他为什么这样</span><p>'+mark(e.motive, q)+'</p></div>'+
+      '<div class="row"><span class="k">你可以怎么做</span><ol>'+e.strategy.map(x=>'<li>'+mark(x,q)+'</li>').join('')+'</ol></div>';
+    out.appendChild(el);
+  });
+  out.scrollTop = 0;
+  window.scrollTo(0,0);
+}
+const log = [];
+function doQuery(){
+  const q = ta.value.trim();
+  if(!q){ ta.focus(); return; }
+  const list = pickTop(q, 3);
+  intro.style.display = 'none';
+  render(q, list);
+  log.push({t:new Date(), q, names:list.map(e=>e.name), ok:list.length>0});
+  const main = document.querySelector('main');
+  if(main) main.scrollTop = 0;
+}
+$('#btnQ').onclick = doQuery;
+$('#btnC').onclick = () => {
+  ta.value = ''; out.innerHTML = ''; intro.style.display = '';
+  ta.focus(); window.scrollTo(0,0);
+};
+$('#btnD').onclick = () => {
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const day = d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  let lines = ['行为心理 · 查询记录', '导出时间：'+day+' '+pad(d.getHours())+':'+pad(d.getMinutes()), '共 '+log.length+' 次查询', ''];
+  log.forEach((item, i) => {
+    lines.push('────────────');
+    lines.push('【'+(i+1)+'】'+pad(item.t.getHours())+':'+pad(item.t.getMinutes())+'  '+item.q);
+    if(!item.names.length) lines.push('  （未匹配到原理）');
+    item.names.forEach(n => {
+      const e = KB.find(x=>x.name===n);
+      if(!e) return;
+      lines.push('');
+      lines.push('· '+e.name+'（'+e.book+' · '+e.chapter+'）');
+      lines.push('  原文：'+e.quote);
+      lines.push('  事例：'+e.example);
+      lines.push('  动机：'+e.motive);
+      lines.push('  策略：'+e.strategy.map((s,k)=>(k+1)+') '+s).join(' '));
+    });
+    lines.push('');
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '行为心理-查询记录-'+day+'.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+};
+ta.addEventListener('keydown', e => {
+  if((e.metaKey||e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); doQuery(); }
+});
+ta.addEventListener('input', () => {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, window.innerHeight*0.3) + 'px';
+});
+</script>
+</body>
+</html>
