@@ -44,6 +44,7 @@
   .row li{font-size:14.5px;color:var(--ink2);line-height:1.7;margin:3px 0}
   mark{background:#fff0b8;color:inherit;border-radius:3px;padding:0 1px}
   .empty{color:var(--muted);font-size:14.5px;padding:8px 2px}
+  .hint2{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.6}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--ink2)}
   footer{
@@ -80,21 +81,22 @@
 <body>
 <header>
   <h1>行为心理 · 事例分析</h1>
-  <span class="ver">v1.0 · 2026-12-11</span>
+  <span class="ver">v1.1 · 2026-12-11</span>
 </header>
 
 <main id="out">
   <div class="intro" id="intro">
     <b>把事说清楚，我帮你从书里找对应原理。</b>
     <ul>
-      <li>谁、在哪、说了什么、做了什么</li>
-      <li>你当时是什么感觉（被冒犯、被裹挟、说不出的不舒服）</li>
-      <li>你想要什么：看懂他为什么这样，还是想好怎么应对</li>
+      <li>写清：谁、在哪、说了什么、做了什么</li>
+      <li>写下你的感受：被冒犯、被裹挟、说不出哪里不对</li>
+      <li>最后问一句：「他为什么这样」「我该怎么办」</li>
     </ul>
+    <p class="hint2">别问「他是什么人」——书里讲的是行为，不是给人下定论。关键词越具体越好：大声、躲着、送礼、领导、群里、拖延。</p>
     <div class="chips">
       <span class="chip">推销的人一直逼我当场定</span>
       <span class="chip">群里一群人围攻一个人</span>
-      <span class="chip">领导说就这样，我不敢提</span>
+      <span class="chip">在所有人面前大声讲工作电话</span>
     </div>
   </div>
   <div id="results"></div>
@@ -239,6 +241,30 @@ const KB = [
  motive:"情绪是会传染的：在群体里，人容易放弃自己的节奏，跟着最强烈的那个情绪走，而且会被放大。",
  strategy:["发现自己情绪被带起来时，先离开现场或退出群聊十分钟。","在群里先看事实，再看情绪；别在第一波愤怒里表态。","要影响一群人，先稳住自己的语气，情绪比道理传得快。"],
  keywords:["情绪","传染","感染","愤怒","带节奏","群情","激动","哭","气氛","吵架","跟风"]
+},
+{
+ id:"yinxiang", name:"印象管理（自我展示）", book:"社会心理学（迈尔斯 第8版）", chapter:"第2章 社会中的自我 · 自我展示",
+ quote:"我们人类似乎不仅以自我美化的方式来认识自己，也同样以受赞许的方式来向他人展示自己",
+ example:"开会时把电话开免提、在走廊上大声讲工作，让所有人听见；轮到家里的事，就走到外面悄悄说。",
+ motive:"人会在别人面前经营一个形象，让人看到「我很忙、我很重要」；私事只在没人看的地方处理。这不是虚伪，是自我展示，只是用力过猛时旁人会觉得在做样子。",
+ strategy:["先分清哪些是工作需要的公开沟通，哪些只是做给别人看的。","别人在你面前表演时，别急着戳穿，先看他实际交付了什么。","自己要展示时，用结果说话比用音量省力。"],
+ keywords:["装","炫耀","显摆","表现","给人看","让人看到","大声","电话","面子","形象","人前","表演","刷存在感","做样子","让人听到","张扬","功劳","邀功","露脸"]
+},
+{
+ id:"zifangai", name:"自我妨碍", book:"社会心理学（迈尔斯 第8版）", chapter:"第2章 社会中的自我 · 自我妨碍",
+ quote:"有时人们通过设置障碍物来阻挠自己获得成功",
+ example:"大考前夜打游戏到很晚，考砸了就说「我没复习」；项目一开始就拖着，做不好也有个说法。",
+ motive:"先给自己设个障碍，失败了可以怪障碍，不是我不行；保住了面子，代价是成功率变低。",
+ strategy:["发现自己临事之前总在制造麻烦，先记下来，看是不是怕失败。","把「我没准备好」换成「我先做一版」，降低对一次做好的执念。","听别人说「他就是不认真」时，先看看有没有别的压力。"],
+ keywords:["拖延","摆烂","考前","熬夜","找借口","没准备","做不好","失败","障碍","拖","借口","打游戏","刷手机","刷剧","临时","来不及"]
+},
+{
+ id:"shebijiao", name:"社会比较", book:"社会心理学（迈尔斯 第8版）", chapter:"第2章 社会中的自我",
+ quote:"我们周围的其他人会帮我们树立富有或贫穷、聪明或愚蠢、高大或矮小的标准：我们把自己和他人进行比较",
+ example:"同事升职、同学买房，本来过得还行，一比较就觉得自己差一截；刷朋友圈越刷越焦虑。",
+ motive:"人没有一把绝对的尺子，只能拿身边的人当参照；向上比较最容易带出不满。",
+ strategy:["换参照系：跟一年前的自己比，而不是跟最光鲜的那几个人比。","减少高强度的向上比较，比如少刷特定人的动态。","把「他比我强」拆成具体差距，看哪些能学、哪些不必学。"],
+ keywords:["比较","别人","不如","羡慕","嫉妒","朋友圈","同事升职","同学","攀比","焦虑","比不过","落差"]
 }
 ];
 
@@ -254,6 +280,7 @@ function grams(s){
   for(let i=0;i<s.length-1;i++) set.add(s.slice(i,i+2));
   return set;
 }
+const SYN = {"装":"印象管理","显摆":"印象管理","炫耀":"印象管理","表演":"印象管理","给人看":"印象管理","大声":"印象管理","刷存在感":"印象管理","做样子":"印象管理","攀比":"社会比较","羡慕":"社会比较","嫉妒":"社会比较","拖延":"自我妨碍","找借口":"自我妨碍","摆烂":"自我妨碍","一群人一起":"去个体化","围攻":"去个体化","送礼":"互惠","当场":"承诺"};
 function scoreEntry(e, q){
   const ql = q.toLowerCase();
   let s = 0;
@@ -262,6 +289,9 @@ function scoreEntry(e, q){
     else if(k.length>=2 && ql.includes(k.slice(0,2))) s += 2;
   }
   if(ql.includes(e.name)) s += 25;
+  for(const k in SYN){
+    if(ql.includes(k) && e.name.indexOf(SYN[k]) === 0) s += 12;
+  }
   const qg = grams(q);
   let ov = 0;
   for(const g of grams(e.name + e.example + e.motive + e.strategy.join('') + e.chapter)) if(qg.has(g)) ov++;
@@ -274,8 +304,13 @@ function scoreEntry(e, q){
 function pickTop(q, n=3){
   const scored = KB.map(e => ({e, s: scoreEntry(e, q)})).sort((a,b)=>b.s-a.s);
   const best = scored[0] ? scored[0].s : 0;
-  if(best < 5) return [];
-  return scored.filter(x => x.s >= Math.max(4, best*0.3)).slice(0, n).map(x => x.e);
+  if(best >= 4){
+    return {list: scored.filter(x => x.s >= Math.max(3, best*0.3)).slice(0, n).map(x => x.e), fallback:false};
+  }
+  const kwHit = e => e.keywords.some(k => q.toLowerCase().includes(k));
+  if(!KB.some(kwHit)) return {list: [], fallback: false};
+  const near = scored.filter(x => x.s >= 3 && kwHit(x.e)).slice(0, 2).map(x => x.e);
+  return {list: near, fallback: near.length > 0};
 }
 function esc(s){ return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 function mark(s, q){
@@ -287,12 +322,23 @@ function mark(s, q){
   }
   return h;
 }
-function render(q, list){
+function render(q, list, fallback){
   if(!list.length){
     out.innerHTML = '<div class="empty">没有匹配到明确的原理。换个说法再试：把「谁做了什么、你什么感受」写具体，或者点上面的示例。</div>';
     return;
   }
   out.innerHTML = '';
+  if(fallback){
+    const tip = document.createElement('div');
+    tip.className = 'empty';
+    tip.style.background = '#fff';
+    tip.style.border = '1px solid var(--line)';
+    tip.style.borderRadius = '12px';
+    tip.style.padding = '10px 12px';
+    tip.style.marginBottom = '12px';
+    tip.textContent = '没有完全贴合的条目，先看最接近的两条；把「谁做了什么」写具体一点会更准。';
+    out.appendChild(tip);
+  }
   list.forEach((e, i) => {
     const el = document.createElement('article');
     el.className = 'card';
@@ -312,9 +358,10 @@ const log = [];
 function doQuery(){
   const q = ta.value.trim();
   if(!q){ ta.focus(); return; }
-  const list = pickTop(q, 3);
+  const r = pickTop(q, 3);
   intro.style.display = 'none';
-  render(q, list);
+  render(q, r.list, r.fallback);
+  const list = r.list;
   log.push({t:new Date(), q, names:list.map(e=>e.name), ok:list.length>0});
   const main = document.querySelector('main');
   if(main) main.scrollTop = 0;
