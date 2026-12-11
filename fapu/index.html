@@ -98,7 +98,7 @@
 <body>
 <header>
   <h1>法普 · 条文查询</h1>
-  <span class="ver">v1.4 · 2026-12-11</span>
+  <span class="ver">v1.5 · 2026-12-11</span>
 </header>
 
 <main id="out">
@@ -685,12 +685,14 @@ function doQuery(){
 $('#btnQ').onclick = doQuery;
 $('#btnC').onclick = () => {
   ta.value = '';
+  ta.style.height = 'auto';
   clearSel();
   view = {book:null, part:null, chap:null};
   out.innerHTML = ''; intro.style.display = '';
   renderPanel();
+  ta.blur();                       // 清屏后回初始界面，不唤键盘
   resetScroll();
-  ta.focus();
+  setTimeout(() => { fitViewport(); resetScroll(); }, 60);
 };
 $('#editSel').onclick = () => { intro.style.display = ''; renderPanel(); resetScroll(); };
 $('#btnD').onclick = () => {
