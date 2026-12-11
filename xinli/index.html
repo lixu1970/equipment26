@@ -23,30 +23,30 @@
     font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   }
   header{
-    flex:0 0 auto;position:sticky;top:0;z-index:6;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    flex:0 0 auto;position:sticky;top:0;z-index:6;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;
     background:rgba(246,244,239,.94);backdrop-filter:saturate(180%) blur(8px);
     border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:8px;
   }
-  header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.3px}
-  header .ver{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+  header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.3px}
+  .verline{font-size:11px;color:var(--muted);text-align:center;margin-top:5px;letter-spacing:.2px;white-space:nowrap}
   main{flex:1 0 auto;padding:14px 14px 20px}
   .intro{color:var(--ink2);font-size:14.5px;line-height:1.7;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
   .pick{display:flex;flex-direction:column;gap:7px}
   .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .gt{font-size:12px;color:var(--muted);min-width:52px}
-  .bkchip{display:flex;touch-action:manipulation;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;font:inherit;font-size:15.5px;font-weight:600;color:var(--ink);text-align:left}
-  .bkchip:active{background:#f0eee8;transform:scale(.995)}
-  .bkchip .cnt{margin-left:auto;font-size:12px;color:var(--muted);font-weight:400;white-space:nowrap}
-  .bkchip .lvl{font-size:11.5px;color:var(--accent);font-weight:700;background:var(--accent2);border-radius:999px;padding:1px 7px}
-  .chip2{touch-action:manipulation;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.8px;color:var(--ink2);font-family:inherit}
-  .chip2.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bkchip{display:flex;touch-action:manipulation;align-items:center;gap:8px;width:100%;border:1px solid #3b5bdb;background:#3b5bdb;border-radius:12px;padding:11px 13px;font:inherit;font-size:15.5px;font-weight:600;color:#fff;text-align:left}
+  .bkchip:active{background:#26389e;transform:scale(.995)}
+  .bkchip .cnt{margin-left:auto;font-size:12px;color:rgba(255,255,255,.85);font-weight:400;white-space:nowrap}
+  .bkchip .lvl{font-size:11.5px;color:#3b5bdb;font-weight:700;background:rgba(255,255,255,.9);border-radius:999px;padding:1px 7px}
+  .chip2{touch-action:manipulation;border:1px solid #3b5bdb;background:#3b5bdb;border-radius:999px;padding:6px 12px;font-size:13.8px;color:#fff;font-family:inherit}
+  .chip2.on{background:#26389e;border-color:#fff;color:#fff;font-weight:700;box-shadow:inset 0 0 0 1px #fff}
   .chip2:active{transform:scale(.97)}
   .crumb{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 10px}
   .crumb .path{color:var(--ink2);line-height:1.5}
   .crumb button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;font:inherit;font-size:12.5px;color:var(--ink2)}
   .step{font-size:12.5px;color:var(--muted);margin:0 0 8px}
   .selbar{display:none;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin:0 0 10px;flex-wrap:wrap}
-  .selbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font-size:13px;font-family:inherit}
+  .selbar button{border:1px solid #3b5bdb;background:#3b5bdb;color:#fff;border-radius:8px;padding:4px 12px;font-size:13px;font-family:inherit}
   .selbar .sp{color:var(--accent);font-weight:600}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 6px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
   .card h2{font-size:16.5px;margin:0 0 2px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
@@ -65,20 +65,21 @@
   .lowtag{font-size:11px;color:#a06b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:999px;padding:1px 7px;font-weight:500}
   footer{
     flex:0 0 auto;background:rgba(246,244,239,.97);backdrop-filter:saturate(180%) blur(8px);
-    border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);padding:7px 12px calc(5px + env(safe-area-inset-bottom));
   }
-  .bar{display:flex;gap:8px;margin-bottom:8px}
+  .bar{display:flex;gap:8px;margin-top:7px}
   .bar button{
     flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);
-    font-size:15px;font-weight:600;padding:11px 0;border-radius:11px;font-family:inherit;touch-action:manipulation;
+    font-size:14.5px;font-weight:600;padding:9px 0;border-radius:10px;font-family:inherit;touch-action:manipulation;
   }
-  .bar button:active{transform:scale(.98);background:#f0eee8}
+  .bar button:active{transform:scale(.98);background:#26389e}
   .bar .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bar button{background:var(--accent);border-color:var(--accent);color:#fff}
   .bar .primary:active{background:#2f49b5}
   textarea{
     width:100%;display:block;resize:none;border:1px solid var(--line);border-radius:12px;
     background:#fff;color:var(--ink);font:16px/1.55 inherit;padding:11px 12px;
-    min-height:52px;max-height:26vh;overflow-y:auto;touch-action:pan-y;
+    min-height:44px;max-height:22vh;overflow-y:auto;touch-action:pan-y;
   }
   textarea:focus{outline:none;border-color:#b9c3f0;box-shadow:0 0 0 3px #e7ebff}
   .tip{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
@@ -87,7 +88,7 @@
   .kwbox .wgroup:last-child{margin-bottom:2px}
   @media (max-width:360px){
     header h1{font-size:16px}
-    .bar button{font-size:14px;padding:10px 0}
+    .bar button{font-size:13.5px;padding:8px 0}
     .card blockquote{font-size:14px}
     .bkchip{font-size:15px;padding:10px 12px}
     .chip2{font-size:13.2px;padding:5px 10px}
@@ -102,7 +103,6 @@
 <body>
 <header>
   <h1>行为心理 · 事例分析</h1>
-  <span class="ver">v1.7 · 2026-12-11</span>
 </header>
 
 <main id="out">
@@ -116,13 +116,13 @@
 </main>
 
 <footer>
+  <textarea id="q" rows="2" placeholder="补充一句（可不填）"></textarea>
   <div class="bar">
     <button id="btnQ" class="primary">查询</button>
     <button id="btnD">下载</button>
     <button id="btnC">清屏</button>
   </div>
-  <textarea id="q" rows="2" placeholder="补充一句（可不填）"></textarea>
-  <div class="tip">结果都留在记录里，按「下载」一次存下</div>
+  <div class="verline">v1.8 · 2026-12-11</div>
 </footer>
 <div id="kbSpace"></div>
 
@@ -757,7 +757,18 @@ if(vvBox){
   vvBox.addEventListener('scroll', syncKbSpace);
 }
 window.addEventListener('resize', syncKbSpace);
-ta.addEventListener('focus', syncKbSpace);
+ta.addEventListener('focus', () => {
+  syncKbSpace();
+  // 输入框在下、按钮在上时，聚焦后把整条底栏（含按钮）带进可见区，别让「查询」躲到屏幕外
+  setTimeout(() => {
+    syncKbSpace();
+    const f = document.querySelector('footer');
+    const r = f.getBoundingClientRect();
+    const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+    const over = r.bottom - vh;
+    if(over > 0) window.scrollBy(0, over + 8);
+  }, 320);
+});
 ta.addEventListener('blur', () => { kbSpace.style.height = '0px'; });
 syncKbSpace();
 ta.addEventListener('input', () => {
