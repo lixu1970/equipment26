@@ -27,10 +27,24 @@
   header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.3px}
   header .ver{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
   main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 20px}
-  .intro{color:var(--ink2);font-size:14.5px;line-height:1.7;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-  .intro b{color:var(--ink)}
-  .intro ul{margin:8px 0 0;padding-left:18px}
-  .intro li{margin:4px 0}
+  .intro{color:var(--ink2);font-size:14.5px;line-height:1.7;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .pick{display:flex;flex-direction:column;gap:7px}
+  .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .gt{font-size:12px;color:var(--muted);min-width:52px}
+  .bkchip{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;font:inherit;font-size:15.5px;font-weight:600;color:var(--ink);text-align:left}
+  .bkchip:active{background:#f0eee8;transform:scale(.995)}
+  .bkchip .cnt{margin-left:auto;font-size:12px;color:var(--muted);font-weight:400;white-space:nowrap}
+  .bkchip .lvl{font-size:11.5px;color:var(--accent);font-weight:700;background:var(--accent2);border-radius:999px;padding:1px 7px}
+  .chip2{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.8px;color:var(--ink2);font-family:inherit}
+  .chip2.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip2:active{transform:scale(.97)}
+  .crumb{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 10px}
+  .crumb .path{color:var(--ink2);line-height:1.5}
+  .crumb button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;font:inherit;font-size:12.5px;color:var(--ink2)}
+  .step{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+  .selbar{display:none;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin:0 0 10px;flex-wrap:wrap}
+  .selbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font-size:13px;font-family:inherit}
+  .selbar .sp{color:var(--accent);font-weight:600}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 6px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
   .card h2{font-size:16.5px;margin:0 0 2px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
   .card h2 .no{color:var(--accent);font-weight:800;font-size:14px}
@@ -45,16 +59,7 @@
   mark{background:#d8e8ff;color:inherit;border-radius:3px;padding:0 1px}
   .empty{color:var(--muted);font-size:14.5px;padding:8px 2px}
   .hint2{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.6}
-  .pick{display:flex;flex-direction:column;gap:7px}
-  .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  .gt{font-size:12px;color:var(--muted);min-width:52px}
-  .chip2{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13.5px;color:var(--ink2);font-family:inherit}
-  .chip2.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .selbar{display:none;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin:0 0 10px;flex-wrap:wrap}
-  .selbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font-size:13px;font-family:inherit}
   .lowtag{font-size:11px;color:#a06b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:999px;padding:1px 7px;font-weight:500}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--ink2)}
   footer{
     flex:0 0 auto;background:rgba(246,244,239,.97);backdrop-filter:saturate(180%) blur(8px);
     border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
@@ -78,6 +83,8 @@
     header h1{font-size:16px}
     .bar button{font-size:14px;padding:10px 0}
     .card blockquote{font-size:14px}
+    .bkchip{font-size:15px;padding:10px 12px}
+    .chip2{font-size:13.2px;padding:5px 10px}
   }
   @media (min-width:700px){
     main{max-width:760px;margin:0 auto;width:100%}
@@ -89,13 +96,14 @@
 <body>
 <header>
   <h1>法普 · 条文查询</h1>
-  <span class="ver">v1.2 · 2026-12-11</span>
+  <span class="ver">v1.3 · 2026-12-11</span>
 </header>
 
 <main id="out">
   <div class="intro" id="intro">
+    <div class="crumb" id="crumb" style="display:none"></div>
+    <p class="step" id="step"></p>
     <div class="pick" id="picker"></div>
-    <p class="hint2">点选关键词，可多选，选好按「查询」；没有合适的词，就在下面补一句。</p>
   </div>
   <div class="selbar" id="selbar"><span id="seltext"></span><button id="editSel">改条件</button></div>
   <div id="results"></div>
@@ -114,7 +122,7 @@
 <script>
 const KB = [
 {
- id:"sushi", name:"诉讼时效三年", book:"中华人民共和国民法典", chapter:"第一百八十八条",
+ id:"sushi", name:"诉讼时效三年", book:"中华人民共和国民法典", chapter:"第一百八十八条", part:"第一编 总则", chap:"第九章 诉讼时效",
  quote:"向人民法院请求保护民事权利的诉讼时效期间为三年。法律另有规定的，依照其规定。",
  example:"借出去的钱拖了三年多才想起来要，对方一句「早过期了」就想赖掉。",
  motive:"法律不保护躺在权利上睡觉的人。但时效会被打断：催要、对方承认、起诉或申请仲裁，都会让它重新起算。",
@@ -122,7 +130,7 @@ const KB = [
  keywords:["时效","三年","过期","讨债","欠钱不还","催款","拖了很久","要不回来"]
 },
 {
- id:"jiekuan", name:"民间借款什么时候成立", book:"中华人民共和国民法典", chapter:"第六百七十九条",
+ id:"jiekuan", name:"民间借款什么时候成立", book:"中华人民共和国民法典", chapter:"第六百七十九条", part:"第三编 合同", chap:"第十二章 借款合同",
  quote:"自然人之间的借款合同，自贷款人提供借款时成立。",
  example:"微信转过去两万块，没打借条，对方后来不认账。",
  motive:"私人之间借钱是「实践合同」，钱实际到手才算成立。转账记录、聊天记录就是证据。",
@@ -130,7 +138,7 @@ const KB = [
  keywords:["借钱","借条","转账","欠钱","不还","民间借贷","微信转账"]
 },
 {
- id:"dingjin", name:"定金罚则", book:"中华人民共和国民法典", chapter:"第五百八十七条",
+ id:"dingjin", name:"定金罚则", book:"中华人民共和国民法典", chapter:"第五百八十七条", part:"第三编 合同", chap:"第八章 违约责任",
  quote:"收受定金的一方不履行债务或者履行债务不符合约定，致使不能实现合同目的的，应当双倍返还定金。",
  example:"买房、买车交了「定金」，你反悔钱不退；对方反悔要双倍赔你。",
  motive:"定金是担保，不是预付款。写成「订金」，法律上就没有双倍返还的效力。",
@@ -138,7 +146,7 @@ const KB = [
  keywords:["定金","订金","反悔","双倍","退钱","买房","买车","押金","不退"]
 },
 {
- id:"weiyuejin", name:"违约金太高可以调", book:"中华人民共和国民法典", chapter:"第五百八十五条",
+ id:"weiyuejin", name:"违约金太高可以调", book:"中华人民共和国民法典", chapter:"第五百八十五条", part:"第三编 合同", chap:"第八章 违约责任",
  quote:"约定的违约金过分高于造成的损失的，人民法院或者仲裁机构可以根据当事人的请求予以适当减少。",
  example:"合同里写「违约赔总价 30%」，实际损失只有几千块。",
  motive:"违约金以补偿损失为主，过分高于损失，法院可以调低；低于损失也可以要求增加。",
@@ -146,7 +154,7 @@ const KB = [
  keywords:["违约金","违约","赔偿","太高","合同","赔多少"]
 },
 {
- id:"geshi", name:"格式条款要提示", book:"中华人民共和国民法典", chapter:"第四百九十六条",
+ id:"geshi", name:"格式条款要提示", book:"中华人民共和国民法典", chapter:"第四百九十六条", part:"第三编 合同", chap:"第二章 合同的订立",
  quote:"提供格式条款的一方未履行提示或者说明义务，致使对方没有注意或者理解与其有重大利害关系的条款的，对方可以主张该条款不成为合同的内容。",
  example:"办卡、租房、装修合同里，藏着几行小字免责条款，签字时没人提。",
  motive:"单方拟好、没商量过的条款，要显著提示并说明，否则可以不认。",
@@ -154,7 +162,7 @@ const KB = [
  keywords:["霸王条款","格式条款","免责","小字","办卡","合同","不退不换"]
 },
 {
- id:"bukekangli", name:"不可抗力", book:"中华人民共和国民法典", chapter:"第一百八十条",
+ id:"bukekangli", name:"不可抗力", book:"中华人民共和国民法典", chapter:"第一百八十条", part:"第一编 总则", chap:"第八章 民事责任",
  quote:"因不可抗力不能履行民事义务的，不承担民事责任。",
  example:"暴雨、疫情封控，货交不了、房交付不了。",
  motive:"不可抗力要同时满足：不能预见、不能避免、不能克服。而且要及时通知对方。",
@@ -162,7 +170,7 @@ const KB = [
  keywords:["不可抗力","疫情","暴雨","延期","交不了","封控","天灾"]
 },
 {
- id:"jianyi", name:"见义勇为免责", book:"中华人民共和国民法典", chapter:"第一百八十四条",
+ id:"jianyi", name:"见义勇为免责", book:"中华人民共和国民法典", chapter:"第一百八十四条", part:"第一编 总则", chap:"第八章 民事责任",
  quote:"因自愿实施紧急救助行为造成受助人损害的，救助人不承担民事责任。",
  example:"路边做心肺复苏，按断了肋骨，被家属索赔。",
  motive:"法律鼓励救人，只要不是故意或重大过失，不担责。",
@@ -170,7 +178,7 @@ const KB = [
  keywords:["见义勇为","救人","急救","索赔","好心","扶老人"]
 },
 {
- id:"gaokong", name:"高空抛物谁负责", book:"中华人民共和国民法典", chapter:"第一千二百五十四条",
+ id:"gaokong", name:"高空抛物谁负责", book:"中华人民共和国民法典", chapter:"第一千二百五十四条", part:"第七编 侵权责任", chap:"第十章 建筑物和物件损害责任",
  quote:"从建筑物中抛掷物品或者从建筑物上坠落的物品造成他人损害的，由侵权人依法承担侵权责任；经调查难以确定具体侵权人的，除能够证明自己不是侵权人的外，由可能加害的建筑物使用人给予补偿。",
  example:"楼上掉下东西砸了车，查不出是哪一户。",
  motive:"查不出具体的人，可能加害的住户先补偿，之后再向真凶追偿；物业没尽安全保障义务也要担责。",
@@ -178,7 +186,7 @@ const KB = [
  keywords:["高空抛物","坠物","砸车","砸人","楼上","掉东西"]
 },
 {
- id:"chongwu", name:"宠物伤人", book:"中华人民共和国民法典", chapter:"第一千二百四十五条",
+ id:"chongwu", name:"宠物伤人", book:"中华人民共和国民法典", chapter:"第一千二百四十五条", part:"第七编 侵权责任", chap:"第九章 饲养动物损害责任",
  quote:"饲养的动物造成他人损害的，动物饲养人或者管理人应当承担侵权责任",
  example:"遛狗没拴绳，狗扑人咬了一口。",
  motive:"原则上不问主人有没有错，除非能证明是被咬的人故意挑逗。",
@@ -186,7 +194,7 @@ const KB = [
  keywords:["狗","咬人","宠物","遛狗","猫","赔偿"]
 },
 {
- id:"jingshen", name:"精神损害赔偿", book:"中华人民共和国民法典", chapter:"第一千一百八十三条",
+ id:"jingshen", name:"精神损害赔偿", book:"中华人民共和国民法典", chapter:"第一千一百八十三条", part:"第七编 侵权责任", chap:"第二章 损害赔偿",
  quote:"侵害自然人人身权益造成严重精神损害的，被侵权人有权请求精神损害赔偿。",
  example:"被人造谣、当众侮辱，或者亲人遗物被故意毁坏。",
  motive:"要「严重」才支持，一般口角赔礼道歉就够了。",
@@ -194,7 +202,7 @@ const KB = [
  keywords:["精神损失","侮辱","造谣","名誉","赔偿","诽谤"]
 },
 {
- id:"gerenxinxi", name:"个人信息不能乱收", book:"中华人民共和国民法典", chapter:"第一千零三十五条",
+ id:"gerenxinxi", name:"个人信息不能乱收", book:"中华人民共和国民法典", chapter:"第一千零三十五条", part:"第四编 人格权", chap:"第六章 隐私权和个人信息保护",
  quote:"处理个人信息的，应当遵循合法、正当、必要原则，不得过度处理",
  example:"点个餐要先关注公众号、授权手机号，还要人脸。",
  motive:"收集要同意、要必要、要说明用途；不必要的信息可以拒绝。",
@@ -202,7 +210,7 @@ const KB = [
  keywords:["个人信息","人脸","扫码","隐私","授权","手机号"]
 },
 {
- id:"zulin", name:"买卖不破租赁", book:"中华人民共和国民法典", chapter:"第七百二十五条",
+ id:"zulin", name:"买卖不破租赁", book:"中华人民共和国民法典", chapter:"第七百二十五条", part:"第三编 合同", chap:"第十四章 租赁合同",
  quote:"租赁物在承租人按照租赁合同占有期限内发生所有权变动的，不影响租赁合同的效力。",
  example:"房东把房子卖了，新房东上门要求你一个月内搬走。",
  motive:"租约跟着房子走，新房东要继续履行到租期结束。",
@@ -210,7 +218,7 @@ const KB = [
  keywords:["租房","房东","卖房","赶人","租约","搬家"]
 },
 {
- id:"yizhu", name:"打印遗嘱怎么才有效", book:"中华人民共和国民法典", chapter:"第一千一百三十六条",
+ id:"yizhu", name:"打印遗嘱怎么才有效", book:"中华人民共和国民法典", chapter:"第一千一百三十六条", part:"第六编 继承", chap:"第三章 遗嘱继承和遗赠",
  quote:"打印遗嘱应当有两个以上见证人在场见证。遗嘱人和见证人应当在遗嘱每一页签名，注明年、月、日。",
  example:"老人在电脑上写好遗嘱打印出来，签了个字就收起来。",
  motive:"形式不合法，遗嘱可能整份无效，最后按法定继承分。",
@@ -218,7 +226,7 @@ const KB = [
  keywords:["遗嘱","继承","打印","见证人","遗产"]
 },
 {
- id:"daiwei", name:"代位继承", book:"中华人民共和国民法典", chapter:"第一千一百二十八条",
+ id:"daiwei", name:"代位继承", book:"中华人民共和国民法典", chapter:"第一千一百二十八条", part:"第六编 继承", chap:"第二章 法定继承",
  quote:"被继承人的子女先于被继承人死亡的，由被继承人的子女的直系晚辈血亲代位继承。",
  example:"父亲走得早，爷爷去世后，孙子能不能分爷爷的遗产。",
  motive:"代位继承只发生在晚辈直系血亲，且只能继承父亲那一份。",
@@ -226,7 +234,7 @@ const KB = [
  keywords:["继承","遗产","代位","孙子","去世","分家产"]
 },
 {
- id:"lihun", name:"离婚冷静期", book:"中华人民共和国民法典", chapter:"第一千零七十七条",
+ id:"lihun", name:"离婚冷静期", book:"中华人民共和国民法典", chapter:"第一千零七十七条", part:"第五编 婚姻家庭", chap:"第四章 离婚",
  quote:"自婚姻登记机关收到离婚登记申请之日起三十日内，任何一方不愿意离婚的，可以向婚姻登记机关撤回离婚登记申请。",
  example:"协议离婚交了材料，对方过两周反悔不去领证。",
  motive:"30 天冷静期，再加 30 天领证期，两个期限都过了才算离成。",
@@ -234,7 +242,7 @@ const KB = [
  keywords:["离婚","冷静期","协议离婚","领证","撤回"]
 },
 {
- id:"shiyongqi", name:"试用期最长六个月", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动法 第二十一条",
+ id:"shiyongqi", name:"试用期最长六个月", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动法 第二十一条", part:"劳动法", chap:"第三章 劳动合同和集体合同",
  quote:"劳动合同可以约定试用期。试用期最长不得超过六个月。",
  example:"公司说先试用一年，转正再说。",
  motive:"试用期长短跟合同期限挂钩：三年以上合同才能约六个月，一年合同最多两个月。",
@@ -242,7 +250,7 @@ const KB = [
  keywords:["试用期","转正","六个月","合同","试用"]
 },
 {
- id:"erbeigongzi", name:"不签合同要付二倍工资", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第八十二条",
+ id:"erbeigongzi", name:"不签合同要付二倍工资", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第八十二条", part:"劳动合同法", chap:"第七章 法律责任",
  quote:"用人单位自用工之日起超过一个月不满一年未与劳动者订立书面劳动合同的，应当向劳动者每月支付二倍的工资。",
  example:"上班半年，公司一直没签书面合同。",
  motive:"用工一个月内必须签书面合同；不签，从第二个月起付二倍工资。",
@@ -250,7 +258,7 @@ const KB = [
  keywords:["不签合同","二倍工资","劳动合同","入职","没签"]
 },
 {
- id:"jingjibuchang", name:"经济补偿怎么算", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第四十七条",
+ id:"jingjibuchang", name:"经济补偿怎么算", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第四十七条", part:"劳动合同法", chap:"第四章 劳动合同的解除和终止",
  quote:"经济补偿按劳动者在本单位工作的年限，每满一年支付一个月工资的标准向劳动者支付。",
  example:"公司裁员，让你签一份「协商解除」协议。",
  motive:"每满一年补一个月；六个月以上不满一年按一年算，不满六个月补半个月。",
@@ -258,7 +266,7 @@ const KB = [
  keywords:["经济补偿","裁员","离职","赔偿","工龄","N+1","被裁","裁人","优化"]
 },
 {
- id:"jiabanfei", name:"加班费标准", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动法 第四十四条",
+ id:"jiabanfei", name:"加班费标准", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动法 第四十四条", part:"劳动法", chap:"第四章 工作时间和休息休假",
  quote:"安排劳动者延长工作时间的，支付不低于工资的百分之一百五十的工资报酬",
  example:"天天加班到十点，工资条上从来没有加班费。",
  motive:"平时加班 1.5 倍，休息日 2 倍，法定节假日 3 倍；休息日可以安排调休抵。",
@@ -266,7 +274,7 @@ const KB = [
  keywords:["加班费","加班","996","调休","工资","值班"]
 },
 {
- id:"weifajiechu", name:"违法辞退", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第四十八条",
+ id:"weifajiechu", name:"违法辞退", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第四十八条", part:"劳动合同法", chap:"第四章 劳动合同的解除和终止",
  quote:"用人单位违反本法规定解除或者终止劳动合同，劳动者要求继续履行劳动合同的，用人单位应当继续履行",
  example:"没有正当理由，突然通知你明天不用来了。",
  motive:"违法解除，要么恢复劳动关系，要么按经济补偿标准的二倍赔（第87条）。",
@@ -274,7 +282,7 @@ const KB = [
  keywords:["辞退","开除","违法解除","赔偿金","2N","解除","辞了","把我辞","被辞","辞掉","让走人","不给补偿","没给补偿","炒鱿鱼"]
 },
 {
- id:"jingye", name:"竞业限制", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第二十四条",
+ id:"jingye", name:"竞业限制", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第二十四条", part:"劳动合同法", chap:"第二章 劳动合同的订立",
  quote:"竞业限制的人员限于用人单位的高级管理人员、高级技术人员和其他负有保密义务的人员。",
  example:"普通岗位也被要求签竞业协议，跳槽就威胁起诉。",
  motive:"只限三类人，而且单位要按月给补偿，不给补偿你可以主张不受约束。",
@@ -282,7 +290,7 @@ const KB = [
  keywords:["竞业","跳槽","保密","限制","竞业补偿","离职"]
 },
 {
- id:"gudong", name:"股东查账权", book:"中华人民共和国公司法", chapter:"第三十三条（2013 年修正版；现行 2023 修订对应第五十七条）",
+ id:"gudong", name:"股东查账权", book:"中华人民共和国公司法", chapter:"第三十三条（2013 年修正版；现行 2023 修订对应第五十七条）", part:"", chap:"第二章 有限责任公司的设立和组织机构",
  quote:"股东有权查阅、复制公司章程、股东会会议记录、董事会会议决议、监事会会议决议和财务会计报告。",
  example:"小股东怀疑账目有问题，公司不给看账本。",
  motive:"查会计账簿要书面申请并说明目的；公司认为目的不正当可以拒绝，但要 15 日内书面答复。",
@@ -290,7 +298,7 @@ const KB = [
  keywords:["股东","查账","知情权","分红","账本"]
 },
 {
- id:"zhinajin", name:"欠税滞纳金", book:"中华人民共和国税法（税收征收管理法）", chapter:"第三十二条",
+ id:"zhinajin", name:"欠税滞纳金", book:"中华人民共和国税法（税收征收管理法）", chapter:"第三十二条", part:"", chap:"第三章 税款征收",
  quote:"从滞纳税款之日起，按日加收滞纳税款5‱的滞纳金。",
  example:"个体户忘了申报，拖了几个月，补税时多出一笔滞纳金。",
  motive:"书里那个符号 5‱ 就是万分之五（每日 0.05%）；拖得越久越多，且不封顶。",
@@ -298,7 +306,7 @@ const KB = [
  keywords:["滞纳金","欠税","补税","税务","申报","罚款"]
 },
 {
- id:"qianxin", name:"拖欠工资", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动法 第五十条",
+ id:"qianxin", name:"拖欠工资", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动法 第五十条", part:"劳动法", chap:"第五章 工资",
  quote:"工资应当以货币形式按月支付给劳动者本人。不得克扣或者无故拖欠劳动者的工资。",
  example:"公司说资金紧张，工资拖了两个月，还说下个月一起发。",
  motive:"工资必须按月足额支付，拖欠就是违法，不需要公司「有困难」这个理由。",
@@ -306,7 +314,7 @@ const KB = [
  keywords:["拖欠工资","欠薪","不发工资","扣工资","工资","拖工资"]
 },
 {
- id:"cizhi", name:"主动辞职", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第三十七条",
+ id:"cizhi", name:"主动辞职", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第三十七条", part:"劳动合同法", chap:"第四章 劳动合同的解除和终止",
  quote:"劳动者提前三十日以书面形式通知用人单位，可以解除劳动合同。劳动者在试用期内提前三日通知用人单位，可以解除劳动合同。",
  example:"不想干了想走，公司说「自己走没有补偿，还要扣你一个月工资」。",
  motive:"主动辞职一般没有经济补偿；只有单位违法（不缴社保、拖欠工资、不提供劳动条件等）逼得你辞职，才算被迫解除，可以要补偿。",
@@ -318,8 +326,187 @@ const KB = [
 
 const $ = s => document.querySelector(s);
 const out = $('#results'), intro = $('#intro'), ta = $('#q');
-const KEY_SRC = ['book','chapter'];
+const stepEl = $('#step'), crumbEl = $('#crumb'), pickerEl = $('#picker');
 
+/* ---------- 五本书（第一级，互斥） ---------- */
+const BOOKS = [
+  {k:'中华人民共和国民法典',          s:'民法典',            n:'1260 条'},
+  {k:'中华人民共和国劳动法·劳动合同法', s:'劳动法·劳动合同法',  n:'两部法律'},
+  {k:'中华人民共和国公司法',          s:'公司法',            n:'2013 修正'},
+  {k:'中华人民共和国税法（税收征收管理法）', s:'税法',          n:'征管法'},
+  {k:'中华人民共和国民事诉讼法',      s:'民诉法',            n:'注释本'}
+];
+
+const uniq = a => [...new Set(a.filter(Boolean))];
+/* 中文数字：十二→12、第十四→14、一百八十八→188 */
+const CN = {零:0,一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10,百:100};
+function cnNum(s){
+  let total = 0, cur = 0;
+  for(const ch of s){
+    const v = CN[ch];
+    if(v === undefined) continue;
+    if(v === 10 || v === 100){ total += (cur || 1) * v; cur = 0; }
+    else cur = v;
+  }
+  return total + cur;
+}
+function orderKey(label){
+  const m = String(label).match(/^第([一二三四五六七八九十百零]+)(编|章|节)/);
+  return m ? cnNum(m[1]) : 999;
+}
+const byOrder = a => a.slice().sort((x, y) => orderKey(x) - orderKey(y) || a.indexOf(x) - a.indexOf(y));
+const entsOf = book => KB.filter(e => e.book === book);
+const partsOf = book => byOrder(uniq(entsOf(book).map(e => e.part)));
+const chapsOf = (book, part) => byOrder(uniq(entsOf(book).filter(e => !part || e.part === part).map(e => e.chap)));
+const entsIn = (book, part, chap) => entsOf(book).filter(e => (!part || e.part === part) && e.chap === chap);
+const shortOf = k => (BOOKS.find(b => b.k === k) || {s:k}).s;
+
+/* ---------- 状态 ---------- */
+let view = {book:null, part:null, chap:null};   // 当前钻到哪一层
+let sel = new Set();                            // 选中的关键词
+let wordEnts = {};                              // 关键词 -> 所属条目 id 数组（用来确定范围）
+
+function scopeIds(){
+  const s = new Set();
+  for(const w of sel) (wordEnts[w] || []).forEach(id => s.add(id));
+  return s;
+}
+function pathText(){
+  const p = [];
+  if(view.book) p.push(shortOf(view.book));
+  if(view.part) p.push(view.part);
+  if(view.chap) p.push(view.chap);
+  return p.join(' › ');
+}
+/* 选中的词可能跨章，按词所属条目反推范围 */
+function scopePath(){
+  const ids = scopeIds();
+  if(!ids.size) return pathText();
+  const es = KB.filter(e => ids.has(e.id));
+  const bs = uniq(es.map(e => e.book));
+  if(bs.length > 1) return '多本书';
+  const ps = uniq(es.map(e => e.part));
+  const cs = uniq(es.map(e => e.chap));
+  const p = [shortOf(bs[0])];
+  if(ps.length === 1 && ps[0]) p.push(ps[0]);
+  if(cs.length === 1) p.push(cs[0]); else p.push('多章');
+  return p.join(' › ');
+}
+
+/* ---------- 渲染目录 ---------- */
+function btnBook(b){
+  const el = document.createElement('button');
+  el.className = 'bkchip';
+  const n = entsOf(b.k).length;
+  el.innerHTML = '<span>' + esc(b.s) + '</span>' +
+    '<span class="cnt">' + (n ? n + ' 条' : '未收录') + '</span>';
+  el.onclick = () => { view = {book:b.k, part:null, chap:null}; clearSel(); renderPanel(); };
+  return el;
+}
+function btnStep(label, cnt, onclick){
+  const el = document.createElement('button');
+  el.className = 'bkchip';
+  el.innerHTML = '<span>' + esc(label) + '</span>' +
+    '<span class="cnt">' + (cnt ? cnt + ' 条' : '') + '</span>';
+  el.onclick = onclick;
+  return el;
+}
+function crumb(){
+  crumbEl.innerHTML = '';
+  if(!view.book){ crumbEl.style.display = 'none'; return; }
+  crumbEl.style.display = 'flex';
+  const back = document.createElement('button');
+  back.textContent = '‹ 上一层';
+  back.onclick = goBack;
+  crumbEl.appendChild(back);
+  const p = document.createElement('span');
+  p.className = 'path';
+  p.textContent = pathText();
+  crumbEl.appendChild(p);
+}
+function goBack(){
+  if(view.chap) view.chap = null;
+  else if(view.part) view.part = null;
+  else view.book = null;
+  renderPanel();
+}
+
+function renderPanel(){
+  pickerEl.innerHTML = '';
+  crumb();
+
+  // 第一级：五本书
+  if(!view.book){
+    stepEl.textContent = '先选一本书';
+    BOOKS.forEach(b => pickerEl.appendChild(btnBook(b)));
+    return;
+  }
+  const ents = entsOf(view.book);
+
+  // 这本书没收录
+  if(!ents.length){
+    stepEl.textContent = '这本书暂未收录条目';
+    const d = document.createElement('p');
+    d.className = 'empty';
+    d.textContent = '民事诉讼法这本是注释本，条文与注释混排，暂时不从它取句；先用其它四本，或直接在下面写一句查。';
+    pickerEl.appendChild(d);
+    return;
+  }
+
+  const parts = partsOf(view.book);
+
+  // 第二级：书的目录（编 / 法律）
+  if(parts.length && !view.part){
+    stepEl.textContent = '选目录';
+    parts.forEach(p => {
+      const c = entsOf(view.book).filter(e => e.part === p).length;
+      pickerEl.appendChild(btnStep(p, c, () => { view.part = p; view.chap = null; renderPanel(); }));
+    });
+    return;
+  }
+  const part = view.part;
+
+  // 第三级：章节目录
+  if(!view.chap){
+    const cs = chapsOf(view.book, part);
+    stepEl.textContent = '选一章';
+    cs.forEach(c => {
+      const n = entsIn(view.book, part, c).length;
+      pickerEl.appendChild(btnStep(c, n, () => { view.chap = c; renderPanel(); }));
+    });
+    return;
+  }
+
+  // 第四级：这一章的关键词（按条目分组）
+  stepEl.textContent = '点关键词（可多选），选好按「查询」';
+  const list = entsIn(view.book, part, view.chap);
+  list.forEach(e => {
+    const box = document.createElement('div');
+    box.className = 'wgroup';
+    const lab = document.createElement('span');
+    lab.className = 'wlab';
+    lab.textContent = e.name;
+    box.appendChild(lab);
+    const row = document.createElement('div');
+    row.className = 'grp';
+    e.keywords.forEach(w => {
+      const b = document.createElement('button');
+      b.className = 'chip2' + (sel.has(w) ? ' on' : '');
+      b.textContent = w;
+      b.onclick = () => {
+        if(sel.has(w)){ sel.delete(w); }
+        else { sel.add(w); wordEnts[w] = uniq([...(wordEnts[w]||[]), e.id]); }
+        b.classList.toggle('on');
+        syncSelbar();
+      };
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+    pickerEl.appendChild(box);
+  });
+}
+
+/* ---------- 匹配 ---------- */
 function strip(s){ return s.replace(/[\s，。！？、,.!?;；:："'“”‘’「」（）()【】—…·]/g,''); }
 function grams(s){
   s = strip(s).toLowerCase();
@@ -358,38 +545,12 @@ function scoreEntry(e, q){
   s += ov2 * 0.7;
   return s;
 }
-const CHIPS = [{"g": "钱", "words": ["借钱", "欠钱不还", "不还", "定金", "押金", "违约金", "合同"]}, {"g": "工作", "words": ["试用期", "不签合同", "加班费", "拖欠工资", "辞退", "被裁", "辞职", "竞业", "经济补偿"]}, {"g": "租房生活", "words": ["租房", "房东", "卖房", "高空抛物", "掉东西", "咬人", "个人信息", "隐私"]}, {"g": "家事", "words": ["离婚", "遗嘱", "继承", "遗产", "代位"]}, {"g": "公司税务", "words": ["股东", "查账", "欠税", "滞纳金", "罚款"]}];
-let sel = new Set();
-function buildPicker(){
-  const box = document.getElementById('picker');
-  box.innerHTML = '';
-  CHIPS.forEach(g => {
-    const row = document.createElement('div');
-    row.className = 'grp';
-    const lab = document.createElement('span');
-    lab.className = 'gt';
-    lab.textContent = g.g;
-    row.appendChild(lab);
-    g.words.forEach(w => {
-      const b = document.createElement('button');
-      b.className = 'chip2' + (sel.has(w) ? ' on' : '');
-      b.textContent = w;
-      b.onclick = () => {
-        if(sel.has(w)) sel.delete(w); else sel.add(w);
-        b.classList.toggle('on');
-      };
-      row.appendChild(b);
-    });
-    box.appendChild(row);
-  });
+function poolEntries(){
+  const ids = scopeIds();
+  if(!ids.size) return KB.slice();
+  const p = KB.filter(e => ids.has(e.id));
+  return p.length ? p : KB.slice();
 }
-function matchChips(){
-  return KB.map(e => ({e, c: e.keywords.filter(k => sel.has(k)).length}))
-           .filter(x => x.c > 0)
-           .sort((a,b) => b.c - a.c || KB.indexOf(a.e) - KB.indexOf(b.e))
-           .slice(0, 3).map(x => x.e);
-}
-function overlap(a, b){ let n=0; for(const g of a) if(b.has(g)) n++; return n; }
 function rankEntry(e, q){
   const ql = q.toLowerCase();
   const k = e.keywords.filter(x => ql.includes(x)).length;
@@ -399,9 +560,10 @@ function rankEntry(e, q){
   }
   return {e, k, syn, s: scoreEntry(e, q)};
 }
-function pickTop(q, n=3){
-  const scored = KB.map(e => rankEntry(e, q)).sort((a,b) => (b.k + b.syn*1.5) - (a.k + a.syn*1.5) || b.s - a.s);
+function pickTop(q, n, pool){
+  const scored = pool.map(e => rankEntry(e, q)).sort((a,b) => (b.k + b.syn*1.5) - (a.k + a.syn*1.5) || b.s - a.s);
   const best = scored[0];
+  if(!best) return {list:[], fallback:false, low:new Set()};
   const evid = x => x.k + x.syn;
   if(evid(best) >= 1){
     const picked = [best];
@@ -415,13 +577,20 @@ function pickTop(q, n=3){
       low: new Set(picked.filter(x => x.s < best.s * 0.6).map(x => x.e.name))
     };
   }
-  // 没有任何关键词命中：只看文本重合，最多给两条，并标明不完全贴合
   const near = scored.filter(x => x.s >= 12).slice(0, 2);
   return {list: near.map(x => x.e), fallback: near.length > 0, low: new Set()};
 }
+function rankChips(pool, text){
+  const q = text || '';
+  return pool.map(e => ({e, c: e.keywords.filter(k => sel.has(k)).length, s: q ? scoreEntry(e, q) : 0}))
+             .filter(x => x.c > 0)
+             .sort((a,b) => b.c - a.c || b.s - a.s)
+             .slice(0, 3).map(x => x.e);
+}
 function esc(s){ return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 function mark(s, q){
-  const kws = KB.flatMap(e=>e.keywords).filter(k => q.includes(k)).sort((a,b)=>b.length-a.length);
+  if(!q) return esc(s);
+  const kws = [...sel, ...KB.flatMap(e=>e.keywords)].filter(k => k && q.includes(k)).sort((a,b)=>b.length-a.length);
   let h = esc(s);
   for(const k of kws.slice(0,12)){
     if(!k) continue;
@@ -432,7 +601,11 @@ function mark(s, q){
 function render(q, list, fallback, low){
   low = low || new Set();
   if(!list.length){
-    out.innerHTML = '<div class="empty">没有匹配到明确的条文。换个说法再试：写清「什么事、对方怎么做的、你想要什么」，或者点上面的示例。</div>';
+    const inScope = !!view.chap;
+    out.innerHTML = '<div class="empty">' +
+      (inScope ? '这一章里没有匹配到条文。点「改条件」换一章，或清屏后写一句再查。'
+               : '没有匹配到明确的条文。换个说法再试：写清「什么事、对方怎么做的、你想要什么」，或者按书→目录→章→关键词再找。') +
+      '</div>';
     return;
   }
   out.innerHTML = '';
@@ -463,37 +636,62 @@ function render(q, list, fallback, low){
   out.scrollTop = 0;
   window.scrollTo(0,0);
 }
+
+/* ---------- 已选条 ---------- */
+function syncSelbar(){
+  const bar = $('#selbar');
+  const words = [...sel];
+  if(!words.length){ bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  const p = scopePath();
+  $('#seltext').innerHTML = (p ? '<span class="sp">' + esc(p) + '</span> · ' : '') +
+    '已选：' + esc(words.join(' · '));
+}
+function clearSel(){
+  sel.clear(); wordEnts = {};
+  $('#selbar').style.display = 'none';
+}
+
+/* ---------- 查询 / 清屏 / 导出 ---------- */
 const log = [];
 function doQuery(){
   const text = ta.value.trim();
-  let list = [], fallback = false, low = new Set(), label = '';
-  if(sel.size){
-    list = matchChips();
-    label = [...sel].join(' ');
-    if(!list.length){ render(label, [], false, low); return; }
-  } else if(text){
-    const r = pickTop(text, 3);
-    list = r.list; fallback = r.fallback; low = r.low; label = text;
-  } else {
-    out.innerHTML = '<div class="empty">先点上面的关键词（可多选），或者在下边写一句。</div>';
+  const words = [...sel];
+  if(!words.length && !text){
+    out.innerHTML = '<div class="empty">先按书 → 目录 → 章 → 关键词选，或者在下边写一句。</div>';
     return;
   }
+  const pool = poolEntries();
+  let list = [], fallback = false, low = new Set();
+  if(words.length){
+    list = rankChips(pool, text);
+    if(!list.length && text){
+      const r = pickTop(text, 3, pool);
+      list = r.list; fallback = r.fallback; low = r.low;
+    }
+  } else {
+    const r = pickTop(text, 3, pool);
+    list = r.list; fallback = r.fallback; low = r.low;
+  }
+  const label = (words.join(' ') + (text ? ' ' + text : '')).trim();
   intro.style.display = 'none';
-  document.getElementById('selbar').style.display = sel.size ? 'flex' : 'none';
-  document.getElementById('seltext').textContent = '已选：' + [...sel].join(' · ');
+  syncSelbar();
   render(label, list, fallback, low);
-  log.push({t:new Date(), q:label, res:list.map(e=>({name:e.name, low:low.has(e.name)})), fallback, ok:list.length>0});
+  log.push({t:new Date(), q:label, path:scopePath(), res:list.map(e=>({name:e.name, low:low.has(e.name)})), fallback, ok:list.length>0});
   const main = document.querySelector('main');
   if(main) main.scrollTop = 0;
 }
 $('#btnQ').onclick = doQuery;
 $('#btnC').onclick = () => {
-  ta.value = ''; sel.clear(); buildPicker();
+  ta.value = '';
+  clearSel();
+  view = {book:null, part:null, chap:null};
   out.innerHTML = ''; intro.style.display = '';
-  document.getElementById('selbar').style.display = 'none';
+  renderPanel();
+  window.scrollTo(0,0);
   ta.focus();
 };
-$('#editSel').onclick = () => { intro.style.display = ''; window.scrollTo(0,0); };
+$('#editSel').onclick = () => { intro.style.display = ''; renderPanel(); window.scrollTo(0,0); };
 $('#btnD').onclick = () => {
   const d = new Date();
   const pad = n => String(n).padStart(2,'0');
@@ -501,8 +699,8 @@ $('#btnD').onclick = () => {
   let lines = ['法普 · 查询记录', '导出时间：'+day+' '+pad(d.getHours())+':'+pad(d.getMinutes()), '共 '+log.length+' 次查询', ''];
   log.forEach((item, i) => {
     lines.push('────────────');
-    lines.push('【'+(i+1)+'】'+pad(item.t.getHours())+':'+pad(item.t.getMinutes())+'  '+item.q);
-    if(!item.res.length) lines.push('  （未匹配到原理）');
+    lines.push('【'+(i+1)+'】'+pad(item.t.getHours())+':'+pad(item.t.getMinutes())+'  '+(item.path ? item.path+'｜' : '')+item.q);
+    if(!item.res.length) lines.push('  （未匹配到条文）');
     if(item.fallback && item.res.length) lines.push('  （不完全贴合：没有完全匹配的条目，以下为最接近的）');
     item.res.forEach(r => {
       const e = KB.find(x=>x.name===r.name);
@@ -526,11 +724,11 @@ $('#btnD').onclick = () => {
 ta.addEventListener('keydown', e => {
   if((e.metaKey||e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); doQuery(); }
 });
-buildPicker();
 ta.addEventListener('input', () => {
   ta.style.height = 'auto';
   ta.style.height = Math.min(ta.scrollHeight, window.innerHeight*0.3) + 'px';
 });
+renderPanel();
 </script>
 </body>
 </html>
