@@ -12,23 +12,24 @@
     --quote:#f3f6fa; --ok:#1c7c46;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html{height:100%;overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{min-height:100%}
   html{touch-action:pan-x pan-y pinch-zoom}
   body{
-    position:fixed;left:0;right:0;top:0;
-    margin:0;display:flex;flex-direction:column;height:100dvh;height:100vh;overflow:hidden;
+    margin:0;min-height:100dvh;min-height:100vh;
+    display:flex;flex-direction:column;
     touch-action:pan-x pan-y pinch-zoom;
     background:var(--bg);color:var(--ink);
     font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   }
   header{
-    flex:0 0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    flex:0 0 auto;position:sticky;top:0;z-index:6;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
     background:rgba(246,244,239,.94);backdrop-filter:saturate(180%) blur(8px);
     border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:8px;
   }
   header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.3px}
   header .ver{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
-  main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 20px}
+  main{flex:1 0 auto;padding:14px 14px 20px}
   .intro{color:var(--ink2);font-size:14.5px;line-height:1.7;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
   .pick{display:flex;flex-direction:column;gap:7px}
   .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -81,6 +82,7 @@
   }
   textarea:focus{outline:none;border-color:#a9c3dc;box-shadow:0 0 0 3px #e3edf7}
   .tip{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
+  #kbSpace{flex:0 0 auto;height:0}
   @media (max-width:360px){
     header h1{font-size:16px}
     .bar button{font-size:14px;padding:10px 0}
@@ -98,7 +100,7 @@
 <body>
 <header>
   <h1>法普 · 条文查询</h1>
-  <span class="ver">v1.5 · 2026-12-11</span>
+  <span class="ver">v1.6 · 2026-12-11</span>
 </header>
 
 <main id="out">
@@ -120,6 +122,7 @@
   <textarea id="q" rows="2" placeholder="补充一句（可不填）"></textarea>
   <div class="tip">结果都留在记录里，按「下载」一次存下</div>
 </footer>
+<div id="kbSpace"></div>
 
 <script>
 const KB = [
@@ -717,48 +720,92 @@ $('#btnD').onclick = () => {
     });
     lines.push('');
   });
-  const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = '法普-查询记录-'+day+'.txt';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  const text = lines.join('\n');
+  const name = '法普-查询记录-'+day+'.txt';
+  const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+  const directDownload = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+    toast('这台设备不支持选位置保存，文件已放到浏览器的下载处');
+  };
+  // 优先让系统分享面板接手：可以选「存储到「文件」」，自己挑文件夹
+  try{
+    const file = new File([text], name, {type:'text/plain'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], title:'法普 · 查询记录', text:name})
+        .catch(err => { if(!err || err.name !== 'AbortError') directDownload(); });
+      return;
+    }
+  }catch(e){}
+  directDownload();
 };
 ta.addEventListener('keydown', e => {
   if((e.metaKey||e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); doQuery(); }
 });
+/* 键盘弹出时给页面留出可滚动的余量：只在「布局高度没变、只是可视高度变矮」时才补，
+   像本机浏览器那种连布局高度一起变矮的，就交给它自己滚，不重复补空 */
+const kbSpace = document.getElementById('kbSpace');
+const vvBox = window.visualViewport;
+function syncKbSpace(){
+  if(!vvBox){ kbSpace.style.height = '0px'; return; }
+  const covered = Math.max(0, window.innerHeight - vvBox.height);
+  const typing = document.activeElement === ta;
+  kbSpace.style.height = (typing ? covered : 0) + 'px';
+}
+if(vvBox){
+  vvBox.addEventListener('resize', syncKbSpace);
+  vvBox.addEventListener('scroll', syncKbSpace);
+}
+window.addEventListener('resize', syncKbSpace);
+ta.addEventListener('focus', syncKbSpace);
+ta.addEventListener('blur', () => { kbSpace.style.height = '0px'; });
+syncKbSpace();
 ta.addEventListener('input', () => {
   ta.style.height = 'auto';
   ta.style.height = Math.min(ta.scrollHeight, window.innerHeight*0.3) + 'px';
 });
-/* ---------- 固定界面：跟住视觉视口，键盘弹出、缩放都不跳位 ---------- */
-const vv = window.visualViewport;
-const mainEl = document.querySelector('main');
-function resetScroll(){ if(mainEl) mainEl.scrollTop = 0; }
-function fitViewport(){
-  if(!vv) return;
-  const ae = document.activeElement;
-  const editing = !!ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT');
-  // 只在输入时跟键盘走；平时用 innerHeight，避免捏合放大时 visualViewport 变矮把整页压扁
-  if(editing){
-    document.body.style.height = Math.round(vv.height) + 'px';
-    document.body.style.top = Math.round(vv.offsetTop) + 'px';
-  }else{
-    document.body.style.height = window.innerHeight + 'px';
-    document.body.style.top = '0px';
-  }
-}
-if(vv){
-  vv.addEventListener('resize', fitViewport);
-  vv.addEventListener('scroll', fitViewport);
-}
-window.addEventListener('orientationchange', () => setTimeout(fitViewport, 260));
-window.addEventListener('resize', fitViewport);
+/* ---------- 页面用原生滚动：键盘弹出交给浏览器把输入框顶上来，不再自己算高度 ---------- */
+function resetScroll(){ window.scrollTo(0, 0); }
+function fitViewport(){}          // 旧调用保留空实现，键盘高度交给浏览器
 /* 手机浏览器双击放大的兜底：点按钮时不当作双击缩放 */
 document.addEventListener('dblclick', e => {
   if(e.target.closest('button')) e.preventDefault();
 }, {passive:false});
-fitViewport();
+/* 顶部小提示条 */
+let toastTimer = null;
+function toast(msg){
+  let el = document.getElementById('toast');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'toast';
+    el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:90;background:rgba(29,29,31,.92);color:#fff;font-size:13px;line-height:1.5;padding:9px 12px;border-radius:10px;text-align:center;pointer-events:none;transition:opacity .25s';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 3200);
+}
+/* ?dbg=1：左上角显示视口数字，用来查键盘弹出后的位移 */
+if(location.search.indexOf('dbg') >= 0){
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99;background:rgba(0,0,0,.8);color:#7CFC00;font:10px/1.35 ui-monospace,monospace;padding:3px 5px;border-radius:4px;white-space:pre;pointer-events:none';
+  document.body.appendChild(box);
+  const vvp = window.visualViewport;
+  const upd = () => {
+    const b = document.body.getBoundingClientRect();
+    box.textContent = 'ih ' + Math.round(window.innerHeight) +
+      '\nvv ' + Math.round(vvp ? vvp.height : 0) + ' off ' + Math.round(vvp ? vvp.offsetTop : 0) +
+      '\nsy ' + Math.round(window.scrollY) + ' bh ' + Math.round(b.height) + ' bt ' + Math.round(b.top);
+  };
+  if(vvp){ vvp.addEventListener('resize', upd); vvp.addEventListener('scroll', upd); }
+  window.addEventListener('scroll', upd);
+  setInterval(upd, 400);
+  upd();
+}
 
 renderPanel();
 </script>
