@@ -82,7 +82,7 @@
 <body>
 <header>
   <h1>行为心理 · 事例分析</h1>
-  <span class="ver">v1.2 · 2026-12-11</span>
+  <span class="ver">v1.3 · 2026-12-11</span>
 </header>
 
 <main id="out">
@@ -394,7 +394,9 @@ function doQuery(){
   intro.style.display = 'none';
   render(q, r.list, r.fallback, r.low);
   const list = r.list;
-  log.push({t:new Date(), q, names:list.map(e=>e.name), ok:list.length>0});
+  log.push({t:new Date(), q,
+            res:list.map(e=>({name:e.name, low:r.low.has(e.name)})),
+            fallback:r.fallback, ok:list.length>0});
   const main = document.querySelector('main');
   if(main) main.scrollTop = 0;
 }
@@ -411,12 +413,13 @@ $('#btnD').onclick = () => {
   log.forEach((item, i) => {
     lines.push('────────────');
     lines.push('【'+(i+1)+'】'+pad(item.t.getHours())+':'+pad(item.t.getMinutes())+'  '+item.q);
-    if(!item.names.length) lines.push('  （未匹配到原理）');
-    item.names.forEach(n => {
-      const e = KB.find(x=>x.name===n);
+    if(!item.res.length) lines.push('  （未匹配到原理）');
+    if(item.fallback && item.res.length) lines.push('  （不完全贴合：没有完全匹配的条目，以下为最接近的）');
+    item.res.forEach(r => {
+      const e = KB.find(x=>x.name===r.name);
       if(!e) return;
       lines.push('');
-      lines.push('· '+e.name+'（'+e.book+' · '+e.chapter+'）');
+      lines.push('· '+e.name+(r.low?'（相关度低）':'')+'（'+e.book+' · '+e.chapter+'）');
       lines.push('  原文：'+e.quote);
       lines.push('  事例：'+e.example);
       lines.push('  动机：'+e.motive);
