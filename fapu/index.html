@@ -45,6 +45,13 @@
   mark{background:#d8e8ff;color:inherit;border-radius:3px;padding:0 1px}
   .empty{color:var(--muted);font-size:14.5px;padding:8px 2px}
   .hint2{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+  .pick{display:flex;flex-direction:column;gap:7px}
+  .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .gt{font-size:12px;color:var(--muted);min-width:52px}
+  .chip2{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13.5px;color:var(--ink2);font-family:inherit}
+  .chip2.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .selbar{display:none;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin:0 0 10px;flex-wrap:wrap}
+  .selbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font-size:13px;font-family:inherit}
   .lowtag{font-size:11px;color:#a06b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:999px;padding:1px 7px;font-weight:500}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--ink2)}
@@ -82,24 +89,15 @@
 <body>
 <header>
   <h1>法普 · 条文查询</h1>
-  <span class="ver">v1.1 · 2026-12-11</span>
+  <span class="ver">v1.2 · 2026-12-11</span>
 </header>
 
 <main id="out">
   <div class="intro" id="intro">
-    <b>把事说清楚，我帮你找对应的法律条文。</b>
-    <ul>
-      <li>写清：什么事、什么时候、对方怎么做的</li>
-      <li>写清你要什么：退钱、要赔偿、还是想知道怎么维权</li>
-      <li>最后问一句：「法律怎么规定」「我该怎么办」</li>
-    </ul>
-    <p class="hint2">关键词越具体越好：借钱、定金、违约金、试用期、加班、辞退、遗嘱、高空抛物。查到的都是法条原文，具体案子还要看证据。</p>
-    <div class="chips">
-      <span class="chip">借钱不还拖了三年</span>
-      <span class="chip">交了两万定金对方反悔</span>
-      <span class="chip">上班半年没签合同</span>
-    </div>
+    <div class="pick" id="picker"></div>
+    <p class="hint2">点选关键词，可多选，选好按「查询」；没有合适的词，就在下面补一句。</p>
   </div>
+  <div class="selbar" id="selbar"><span id="seltext"></span><button id="editSel">改条件</button></div>
   <div id="results"></div>
 </main>
 
@@ -109,7 +107,7 @@
     <button id="btnD">下载</button>
     <button id="btnC">清屏</button>
   </div>
-  <textarea id="q" rows="2" placeholder="写下你遇到的事……"></textarea>
+  <textarea id="q" rows="2" placeholder="补充一句（可不填）"></textarea>
   <div class="tip">结果都留在记录里，按「下载」一次存下</div>
 </footer>
 
@@ -360,6 +358,37 @@ function scoreEntry(e, q){
   s += ov2 * 0.7;
   return s;
 }
+const CHIPS = [{"g": "钱", "words": ["借钱", "欠钱不还", "不还", "定金", "押金", "违约金", "合同"]}, {"g": "工作", "words": ["试用期", "不签合同", "加班费", "拖欠工资", "辞退", "被裁", "辞职", "竞业", "经济补偿"]}, {"g": "租房生活", "words": ["租房", "房东", "卖房", "高空抛物", "掉东西", "咬人", "个人信息", "隐私"]}, {"g": "家事", "words": ["离婚", "遗嘱", "继承", "遗产", "代位"]}, {"g": "公司税务", "words": ["股东", "查账", "欠税", "滞纳金", "罚款"]}];
+let sel = new Set();
+function buildPicker(){
+  const box = document.getElementById('picker');
+  box.innerHTML = '';
+  CHIPS.forEach(g => {
+    const row = document.createElement('div');
+    row.className = 'grp';
+    const lab = document.createElement('span');
+    lab.className = 'gt';
+    lab.textContent = g.g;
+    row.appendChild(lab);
+    g.words.forEach(w => {
+      const b = document.createElement('button');
+      b.className = 'chip2' + (sel.has(w) ? ' on' : '');
+      b.textContent = w;
+      b.onclick = () => {
+        if(sel.has(w)) sel.delete(w); else sel.add(w);
+        b.classList.toggle('on');
+      };
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  });
+}
+function matchChips(){
+  return KB.map(e => ({e, c: e.keywords.filter(k => sel.has(k)).length}))
+           .filter(x => x.c > 0)
+           .sort((a,b) => b.c - a.c || KB.indexOf(a.e) - KB.indexOf(b.e))
+           .slice(0, 3).map(x => x.e);
+}
 function overlap(a, b){ let n=0; for(const g of a) if(b.has(g)) n++; return n; }
 function rankEntry(e, q){
   const ql = q.toLowerCase();
@@ -436,23 +465,35 @@ function render(q, list, fallback, low){
 }
 const log = [];
 function doQuery(){
-  const q = ta.value.trim();
-  if(!q){ ta.focus(); return; }
-  const r = pickTop(q, 3);
+  const text = ta.value.trim();
+  let list = [], fallback = false, low = new Set(), label = '';
+  if(sel.size){
+    list = matchChips();
+    label = [...sel].join(' ');
+    if(!list.length){ render(label, [], false, low); return; }
+  } else if(text){
+    const r = pickTop(text, 3);
+    list = r.list; fallback = r.fallback; low = r.low; label = text;
+  } else {
+    out.innerHTML = '<div class="empty">先点上面的关键词（可多选），或者在下边写一句。</div>';
+    return;
+  }
   intro.style.display = 'none';
-  render(q, r.list, r.fallback, r.low);
-  const list = r.list;
-  log.push({t:new Date(), q,
-            res:list.map(e=>({name:e.name, low:r.low.has(e.name)})),
-            fallback:r.fallback, ok:list.length>0});
+  document.getElementById('selbar').style.display = sel.size ? 'flex' : 'none';
+  document.getElementById('seltext').textContent = '已选：' + [...sel].join(' · ');
+  render(label, list, fallback, low);
+  log.push({t:new Date(), q:label, res:list.map(e=>({name:e.name, low:low.has(e.name)})), fallback, ok:list.length>0});
   const main = document.querySelector('main');
   if(main) main.scrollTop = 0;
 }
 $('#btnQ').onclick = doQuery;
 $('#btnC').onclick = () => {
-  ta.value = ''; out.innerHTML = ''; intro.style.display = '';
-  ta.focus(); window.scrollTo(0,0);
+  ta.value = ''; sel.clear(); buildPicker();
+  out.innerHTML = ''; intro.style.display = '';
+  document.getElementById('selbar').style.display = 'none';
+  ta.focus();
 };
+$('#editSel').onclick = () => { intro.style.display = ''; window.scrollTo(0,0); };
 $('#btnD').onclick = () => {
   const d = new Date();
   const pad = n => String(n).padStart(2,'0');
@@ -470,8 +511,8 @@ $('#btnD').onclick = () => {
       lines.push('· '+e.name+(r.low?'（相关度低）':'')+'（'+e.book+' · '+e.chapter+'）');
       lines.push('  原文：'+e.quote);
       lines.push('  事例：'+e.example);
-      lines.push('  动机：'+e.motive);
-      lines.push('  策略：'+e.strategy.map((s,k)=>(k+1)+') '+s).join(' '));
+      lines.push('  关键点：'+e.motive);
+      lines.push('  做法：'+e.strategy.map((s,k)=>(k+1)+') '+s).join(' '));
     });
     lines.push('');
   });
@@ -485,6 +526,7 @@ $('#btnD').onclick = () => {
 ta.addEventListener('keydown', e => {
   if((e.metaKey||e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); doQuery(); }
 });
+buildPicker();
 ta.addEventListener('input', () => {
   ta.style.height = 'auto';
   ta.style.height = Math.min(ta.scrollHeight, window.innerHeight*0.3) + 'px';
