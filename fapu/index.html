@@ -38,7 +38,7 @@
   .card blockquote{margin:10px 0;padding:10px 12px;background:var(--quote);border-left:3px solid #9db8d2;border-radius:0 8px 8px 0;font-size:14.5px;color:#2c3e50;line-height:1.7}
   .card blockquote .lb{display:block;font-size:11.5px;color:#9a8c73;letter-spacing:1px;margin-bottom:3px}
   .row{margin:10px 0}
-  .row .k{font-size:12.5px;color:var(--accent);font-weight:700;letter-spacing:.5px;display:block;margin-bottom:2px}
+  .row .lbl{font-size:12.5px;color:var(--accent);font-weight:700;letter-spacing:.5px;display:block;margin-bottom:2px}
   .row p{margin:0;font-size:14.5px;color:var(--ink2);line-height:1.75}
   .row ol{margin:2px 0 0;padding-left:20px}
   .row li{font-size:14.5px;color:var(--ink2);line-height:1.7;margin:3px 0}
@@ -82,7 +82,7 @@
 <body>
 <header>
   <h1>法普 · 条文查询</h1>
-  <span class="ver">v1.0 · 2026-12-11</span>
+  <span class="ver">v1.1 · 2026-12-11</span>
 </header>
 
 <main id="out">
@@ -173,7 +173,7 @@ const KB = [
 },
 {
  id:"gaokong", name:"高空抛物谁负责", book:"中华人民共和国民法典", chapter:"第一千二百五十四条",
- quote:"禁止从建筑物中抛掷物品。",
+ quote:"从建筑物中抛掷物品或者从建筑物上坠落的物品造成他人损害的，由侵权人依法承担侵权责任；经调查难以确定具体侵权人的，除能够证明自己不是侵权人的外，由可能加害的建筑物使用人给予补偿。",
  example:"楼上掉下东西砸了车，查不出是哪一户。",
  motive:"查不出具体的人，可能加害的住户先补偿，之后再向真凶追偿；物业没尽安全保障义务也要担责。",
  strategy:["第一时间报警，调小区监控。","保留现场、损失照片和维修票据。","被要求分摊时，能证明当时不在家的要举证。"],
@@ -284,7 +284,7 @@ const KB = [
  keywords:["竞业","跳槽","保密","限制","竞业补偿","离职"]
 },
 {
- id:"gudong", name:"股东查账权", book:"中华人民共和国公司法", chapter:"第三十三条",
+ id:"gudong", name:"股东查账权", book:"中华人民共和国公司法", chapter:"第三十三条（2013 年修正版；现行 2023 修订对应第五十七条）",
  quote:"股东有权查阅、复制公司章程、股东会会议记录、董事会会议决议、监事会会议决议和财务会计报告。",
  example:"小股东怀疑账目有问题，公司不给看账本。",
  motive:"查会计账簿要书面申请并说明目的；公司认为目的不正当可以拒绝，但要 15 日内书面答复。",
@@ -295,7 +295,7 @@ const KB = [
  id:"zhinajin", name:"欠税滞纳金", book:"中华人民共和国税法（税收征收管理法）", chapter:"第三十二条",
  quote:"从滞纳税款之日起，按日加收滞纳税款5‱的滞纳金。",
  example:"个体户忘了申报，拖了几个月，补税时多出一笔滞纳金。",
- motive:"滞纳金按日万分之五算，拖得越久越多，且不封顶。",
+ motive:"书里那个符号 5‱ 就是万分之五（每日 0.05%）；拖得越久越多，且不封顶。",
  strategy:["发现漏报尽快补缴，越早越少。","对滞纳金计算有异议，可以申请复议。","长期不缴，可能被强制执行、影响信用。"],
  keywords:["滞纳金","欠税","补税","税务","申报","罚款"]
 },
@@ -306,6 +306,14 @@ const KB = [
  motive:"工资必须按月足额支付，拖欠就是违法，不需要公司「有困难」这个理由。",
  strategy:["保留工资条、银行流水、催要的聊天记录。","先向劳动监察投诉，再申请劳动仲裁。","仲裁前可申请支付令，欠薪案件还可以主张经济补偿。"],
  keywords:["拖欠工资","欠薪","不发工资","扣工资","工资","拖工资"]
+},
+{
+ id:"cizhi", name:"主动辞职", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第三十七条",
+ quote:"劳动者提前三十日以书面形式通知用人单位，可以解除劳动合同。劳动者在试用期内提前三日通知用人单位，可以解除劳动合同。",
+ example:"不想干了想走，公司说「自己走没有补偿，还要扣你一个月工资」。",
+ motive:"主动辞职一般没有经济补偿；只有单位违法（不缴社保、拖欠工资、不提供劳动条件等）逼得你辞职，才算被迫解除，可以要补偿。",
+ strategy:["写书面辞职通知，写清最后工作日，自己留一份。","提前 30 天（试用期 3 天）通知，到期即可离职，不用等单位批准。","被迫辞职的，通知书里写明「因单位未依法缴纳社保/拖欠工资」，别写「个人原因」。"],
+ keywords:["辞职","不干了","离职","走人","提前三十天","被迫辞职","个人原因","辞工"]
 }
 ];
 
@@ -418,9 +426,9 @@ function render(q, list, fallback, low){
       '<span class="src">'+esc(e.book)+' · '+esc(e.chapter)+'</span>'+
       (low.has(e.name) ? '<span class="lowtag">相关度低</span>' : '')+'</h2>'+
       '<blockquote><span class="lb">条文原文</span>'+mark(e.quote, q)+'</blockquote>'+
-      '<div class="row"><span class="k">事例</span><p>'+mark(e.example, q)+'</p></div>'+
-      '<div class="row"><span class="k">关键点</span><p>'+mark(e.motive, q)+'</p></div>'+
-      '<div class="row"><span class="k">你可以怎么做</span><ol>'+e.strategy.map(x=>'<li>'+mark(x,q)+'</li>').join('')+'</ol></div>';
+      '<div class="row"><span class="lbl">事例</span><p>'+mark(e.example, q)+'</p></div>'+
+      '<div class="row"><span class="lbl">关键点</span><p>'+mark(e.motive, q)+'</p></div>'+
+      '<div class="row"><span class="lbl">你可以怎么做</span><ol>'+e.strategy.map(x=>'<li>'+mark(x,q)+'</li>').join('')+'</ol></div>';
     out.appendChild(el);
   });
   out.scrollTop = 0;
