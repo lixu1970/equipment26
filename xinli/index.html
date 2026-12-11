@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#f6f4ef">
 <title>行为心理 · 事例分析</title>
 <style>
@@ -12,12 +12,14 @@
     --quote:#fbf7ee; --ok:#1c7c46;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html{touch-action:pan-x pan-y pinch-zoom}
   body{
-    margin:0;display:flex;flex-direction:column;height:100dvh;height:100vh;
+    position:fixed;left:0;right:0;top:0;
+    margin:0;display:flex;flex-direction:column;height:100dvh;height:100vh;overflow:hidden;
+    touch-action:pan-x pan-y pinch-zoom;
     background:var(--bg);color:var(--ink);
     font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    overscroll-behavior:none;
   }
   header{
     flex:0 0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
@@ -48,7 +50,7 @@
   .pick{display:flex;flex-direction:column;gap:7px}
   .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .gt{font-size:12px;color:var(--muted);min-width:52px}
-  .chip2{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13.5px;color:var(--ink2);font-family:inherit}
+  .chip2{touch-action:manipulation;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13.5px;color:var(--ink2);font-family:inherit}
   .chip2.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .selbar{display:none;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin:0 0 10px;flex-wrap:wrap}
   .selbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font-size:13px;font-family:inherit}
@@ -62,7 +64,7 @@
   .bar{display:flex;gap:8px;margin-bottom:8px}
   .bar button{
     flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);
-    font-size:15px;font-weight:600;padding:11px 0;border-radius:11px;font-family:inherit;
+    font-size:15px;font-weight:600;padding:11px 0;border-radius:11px;font-family:inherit;touch-action:manipulation;
   }
   .bar button:active{transform:scale(.98);background:#f0eee8}
   .bar .primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -70,7 +72,7 @@
   textarea{
     width:100%;display:block;resize:none;border:1px solid var(--line);border-radius:12px;
     background:#fff;color:var(--ink);font:16px/1.55 inherit;padding:11px 12px;
-    min-height:52px;max-height:30vh;overflow-y:auto;
+    min-height:52px;max-height:26vh;overflow-y:auto;touch-action:pan-y;
   }
   textarea:focus{outline:none;border-color:#b9c3f0;box-shadow:0 0 0 3px #e7ebff}
   .tip{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
@@ -89,7 +91,7 @@
 <body>
 <header>
   <h1>行为心理 · 事例分析</h1>
-  <span class="ver">v1.4 · 2026-12-11</span>
+  <span class="ver">v1.5 · 2026-12-11</span>
 </header>
 
 <main id="out">
@@ -413,7 +415,7 @@ function render(q, list, fallback, low){
     out.appendChild(el);
   });
   out.scrollTop = 0;
-  window.scrollTo(0,0);
+  resetScroll();
 }
 const log = [];
 function doQuery(){
@@ -435,17 +437,19 @@ function doQuery(){
   document.getElementById('seltext').textContent = '已选：' + [...sel].join(' · ');
   render(label, list, fallback, low);
   log.push({t:new Date(), q:label, res:list.map(e=>({name:e.name, low:low.has(e.name)})), fallback, ok:list.length>0});
-  const main = document.querySelector('main');
-  if(main) main.scrollTop = 0;
+  resetScroll();
 }
 $('#btnQ').onclick = doQuery;
 $('#btnC').onclick = () => {
-  ta.value = ''; sel.clear(); buildPicker();
+  ta.value = ''; ta.style.height = 'auto';
+  sel.clear(); buildPicker();
   out.innerHTML = ''; intro.style.display = '';
   document.getElementById('selbar').style.display = 'none';
-  ta.focus();
+  ta.blur();                       // 清屏后回初始界面，不唤键盘
+  resetScroll();
+  setTimeout(() => { fitViewport(); resetScroll(); }, 60);
 };
-$('#editSel').onclick = () => { intro.style.display = ''; window.scrollTo(0,0); };
+$('#editSel').onclick = () => { intro.style.display = ''; resetScroll(); };
 $('#btnD').onclick = () => {
   const d = new Date();
   const pad = n => String(n).padStart(2,'0');
@@ -483,6 +487,34 @@ ta.addEventListener('input', () => {
   ta.style.height = 'auto';
   ta.style.height = Math.min(ta.scrollHeight, window.innerHeight*0.3) + 'px';
 });
+
+/* ---------- 固定界面：跟住视觉视口，键盘弹出、缩放都不跳位 ---------- */
+const vv = window.visualViewport;
+const mainEl = document.querySelector('main');
+function resetScroll(){ if(mainEl) mainEl.scrollTop = 0; }
+function fitViewport(){
+  if(!vv) return;
+  const ae = document.activeElement;
+  const editing = !!ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT');
+  // 只在输入时跟键盘走；平时用 innerHeight，避免捏合放大时 visualViewport 变矮把整页压扁
+  if(editing){
+    document.body.style.height = Math.round(vv.height) + 'px';
+    document.body.style.top = Math.round(vv.offsetTop) + 'px';
+  }else{
+    document.body.style.height = window.innerHeight + 'px';
+    document.body.style.top = '0px';
+  }
+}
+if(vv){
+  vv.addEventListener('resize', fitViewport);
+  vv.addEventListener('scroll', fitViewport);
+}
+window.addEventListener('orientationchange', () => setTimeout(fitViewport, 260));
+window.addEventListener('resize', fitViewport);
+document.addEventListener('dblclick', e => {
+  if(e.target.closest('button')) e.preventDefault();
+}, {passive:false});
+fitViewport();
 </script>
 </body>
 </html>
