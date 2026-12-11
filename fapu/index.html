@@ -102,7 +102,7 @@
 <body>
 <header>
   <h1>法普 · 条文查询</h1>
-  <span class="ver">v1.10 · 2026-12-11</span>
+  <span class="ver">v1.11 · 2026-12-11</span>
 </header>
 
 <main id="out">
@@ -134,7 +134,7 @@ const KB = [
  example:"借出去的钱拖了三年多才想起来要，对方一句「早过期了」就想赖掉。",
  motive:"法律不保护躺在权利上睡觉的人。但时效会被打断：催要、对方承认、起诉或申请仲裁，都会让它重新起算。",
  strategy:["每隔一两年用微信、短信或挂号信催一次，把记录留住。","对方还了一部分、或书面承认欠款，时效重新算。","拖得久的，先发一封书面催告再考虑起诉。"],
- keywords:["时效","三年","过期","讨债","欠钱不还","催款","拖了很久","要不回来","诉讼时效","超过三年","过了时效","还能起诉吗","时效中断","重新计算","催告","最后还款日","欠债","追债","失效","民事诉讼","追债时效","超期","不还钱","起诉期限","借出去的钱","要不回","欠款不还","赖账","起诉时限","过了三年","债务人","债权人","催收","还钱期限"]
+ keywords:["时效","三年","过期","讨债","欠钱不还","催款","拖了很久","要不回来","诉讼时效","超过三年","过了时效","还能起诉吗","时效中断","重新计算","催告","最后还款日","欠债","追债","失效","民事诉讼","追债时效","超期","不还钱","起诉期限","借出去的钱","要不回","欠款不还","赖账","起诉时限","过了三年","债务人","债权人","催收","还钱期限","拖很久","拖了好几年","一直要不回来"]
 },
 {
  id:"jiekuan", name:"民间借款什么时候成立", book:"中华人民共和国民法典", chapter:"第六百七十九条", part:"第三编 合同", chap:"第十二章 借款合同",
@@ -142,7 +142,7 @@ const KB = [
  example:"微信转过去两万块，没打借条，对方后来不认账。",
  motive:"私人之间借钱是「实践合同」，钱实际到手才算成立。转账记录、聊天记录就是证据。",
  strategy:["转账时备注「借款」，别写「往来款」。","聊天里让对方确认金额和还款时间，截图保存。","尽量不用现金，现金要给收条。"],
- keywords:["借钱","借条","转账","欠钱","不还","民间借贷","微信转账","借款","借款合同","没打借条","口头借","转钱","支付宝转账","现金借","收条","借据","欠款","利息","还钱","借款凭证","钱要不回来","转账记录","私借","借钱不还","转账凭据","借了多少","借款人","出借人","借钱给对方","微信借的钱","口头约定","没写借条","要钱"]
+ keywords:["借钱","借条","转账","欠钱","不还","民间借贷","微信转账","借款","借款合同","没打借条","口头借","转钱","支付宝转账","现金借","收条","借据","欠款","利息","还钱","借款凭证","钱要不回来","转账记录","私借","借钱不还","转账凭据","借了多少","借款人","出借人","借钱给对方","微信借的钱","口头约定","没写借条","要钱","欠我钱","公司欠钱","欠了一笔钱","拖着不还","一直不还"]
 },
 {
  id:"dingjin", name:"定金罚则", book:"中华人民共和国民法典", chapter:"第五百八十七条", part:"第三编 合同", chap:"第八章 违约责任",
@@ -270,7 +270,7 @@ const KB = [
  example:"公司裁员，让你签一份「协商解除」协议。",
  motive:"每满一年补一个月；六个月以上不满一年按一年算，不满六个月补半个月。",
  strategy:["算清工龄和离职前十二个月平均工资。","协议里写明补偿金额、支付日期、社保停缴时间。","别签「自愿离职」，那会拿不到补偿。"],
- keywords:["经济补偿","裁员","离职","赔偿","工龄","N+1","被裁","裁人","优化","补偿金","解除","辞退补偿","干满一年","赔偿标准","离职补偿","怎么算","N+2","经济补偿金","补偿标准","离职补偿金","解除劳动合同补偿","经济补偿计算","工作年限","月工资标准","协商解除"]
+ keywords:["经济补偿","裁员","离职","赔偿","工龄","N+1","被裁","裁人","优化","补偿金","解除","辞退补偿","干满一年","赔偿标准","离职补偿","N+2","经济补偿金","补偿标准","离职补偿金","解除劳动合同补偿","经济补偿计算","工作年限","月工资标准","协商解除"]
 },
 {
  id:"jiabanfei", name:"加班费标准", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动法 第四十四条", part:"劳动法", chap:"第四章 工作时间和休息休假",
@@ -557,23 +557,36 @@ const DF = (() => {
   return df;
 })();
 function idf(g){ return Math.log(1 + KB.length / (DF[g] || 1)); }
+/* 弱命中：查询里任意连续两个字出现在关键词里（不要求整句被包含）。
+   常见虚词的两个字（怎么、什么、以后…）不算，否则「明天天气怎么样」会撞上「怎么算」这类词。 */
+const STOP_BI = new Set(['怎么','什么','么样','怎样','如何','以后','之前','一直','已经','没有','我们','你们','他们','自己','现在','可以','应该','时候','一个','这个','那个','就是','如果','因为','所以','但是','而且','还是','知道','觉得','为什','什么','不要','不能','不会','不是','的话','起来','出来','下来','一下','有点','比较']);
+function fragHit(k, qgs){
+  for(const g of qgs){
+    if(g.length !== 2 || STOP_BI.has(g)) continue;
+    if(k.indexOf(g) >= 0) return true;
+  }
+  return false;
+}
 function kwHits(e, q){
   const ql = (q || '').toLowerCase();
+  const qgs = grams(q);
   let strong = 0, weak = 0;
   for(const k of e.keywords){
     if(!k) continue;
     if(ql.includes(k)) strong++;
-    else if(ql.length >= 2 && k.length > ql.length && k.includes(ql)) weak++;
+    else if(!weak && fragHit(k, qgs)) weak = 1;   // 二值：片段命中只记 1 次
   }
   return {strong, weak};
 }
 function scoreEntry(e, q){
   const ql = q.toLowerCase();
+  const qgs = grams(q);
   let s = 0;
+  let weakHits = 0;
   for(const k of e.keywords){
     if(!k) continue;
     if(ql.includes(k)) s += 8;
-    else if(ql.length >= 2 && k.length > ql.length && k.includes(ql)) s += 3;
+    else if(fragHit(k, qgs)){ if(weakHits < 2){ s += 3; weakHits++; } }
     else if(k.length>=2 && ql.includes(k.slice(0,2))) s += 2;
   }
   if(ql.includes(e.name)) s += 25;
@@ -604,18 +617,20 @@ function rankEntry(e, q){
   for(const s in SYN){
     if(ql.includes(s) && e.name.indexOf(SYN[s]) === 0) syn = 1;
   }
-  return {e, k, syn, s: scoreEntry(e, q)};
+  return {e, strong: kh.strong, weak: kh.weak, k, syn, s: scoreEntry(e, q)};
 }
 function pickTop(q, n, pool){
   const scored = pool.map(e => rankEntry(e, q)).sort((a,b) => (b.k + b.syn*1.5) - (a.k + a.syn*1.5) || b.s - a.s);
   const best = scored[0];
   if(!best) return {list:[], fallback:false, low:new Set()};
-  const evid = x => x.k + x.syn;
+  const evid = x => x.strong + x.weak + x.syn;
   if(evid(best) >= 1){
     const picked = [best];
     for(const x of scored.slice(1)){
       if(picked.length >= n) break;
-      if(evid(x) >= 1 && x.s >= best.s * 0.5) picked.push(x);
+      // 第一条是整词命中时，后面的要么也整词命中，要么分数跟得很近（片段命中但很接近）
+      const ok = best.strong > 0 ? (x.strong > 0 || (evid(x) >= 1 && x.s >= best.s * 0.6)) : evid(x) >= 1;
+      if(ok && x.s >= best.s * 0.5) picked.push(x);
     }
     return {
       list: picked.map(x => x.e),
