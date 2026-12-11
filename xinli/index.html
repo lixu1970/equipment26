@@ -12,51 +12,57 @@
     --quote:#fbf7ee; --ok:#1c7c46;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html{height:100%;overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{min-height:100%}
   html{touch-action:pan-x pan-y pinch-zoom}
   body{
-    position:fixed;left:0;right:0;top:0;
-    margin:0;display:flex;flex-direction:column;height:100dvh;height:100vh;overflow:hidden;
+    margin:0;min-height:100dvh;min-height:100vh;
+    display:flex;flex-direction:column;
     touch-action:pan-x pan-y pinch-zoom;
     background:var(--bg);color:var(--ink);
     font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   }
   header{
-    flex:0 0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    flex:0 0 auto;position:sticky;top:0;z-index:6;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
     background:rgba(246,244,239,.94);backdrop-filter:saturate(180%) blur(8px);
     border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:8px;
   }
   header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.3px}
   header .ver{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
-  main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 20px}
-  .intro{color:var(--ink2);font-size:14.5px;line-height:1.7;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-  .intro b{color:var(--ink)}
-  .intro ul{margin:8px 0 0;padding-left:18px}
-  .intro li{margin:4px 0}
+  main{flex:1 0 auto;padding:14px 14px 20px}
+  .intro{color:var(--ink2);font-size:14.5px;line-height:1.7;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .pick{display:flex;flex-direction:column;gap:7px}
+  .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .gt{font-size:12px;color:var(--muted);min-width:52px}
+  .bkchip{display:flex;touch-action:manipulation;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;font:inherit;font-size:15.5px;font-weight:600;color:var(--ink);text-align:left}
+  .bkchip:active{background:#f0eee8;transform:scale(.995)}
+  .bkchip .cnt{margin-left:auto;font-size:12px;color:var(--muted);font-weight:400;white-space:nowrap}
+  .bkchip .lvl{font-size:11.5px;color:var(--accent);font-weight:700;background:var(--accent2);border-radius:999px;padding:1px 7px}
+  .chip2{touch-action:manipulation;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.8px;color:var(--ink2);font-family:inherit}
+  .chip2.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip2:active{transform:scale(.97)}
+  .crumb{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 10px}
+  .crumb .path{color:var(--ink2);line-height:1.5}
+  .crumb button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;font:inherit;font-size:12.5px;color:var(--ink2)}
+  .step{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+  .selbar{display:none;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin:0 0 10px;flex-wrap:wrap}
+  .selbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font-size:13px;font-family:inherit}
+  .selbar .sp{color:var(--accent);font-weight:600}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 6px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
   .card h2{font-size:16.5px;margin:0 0 2px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
   .card h2 .no{color:var(--accent);font-weight:800;font-size:14px}
   .card .src{font-size:12px;color:var(--muted);font-weight:400}
-  .card blockquote{margin:10px 0;padding:10px 12px;background:var(--quote);border-left:3px solid #e0c9a6;border-radius:0 8px 8px 0;font-size:14.5px;color:#4b4132;line-height:1.7}
+  .card blockquote{margin:10px 0;padding:10px 12px;background:var(--quote);border-left:3px solid #c9b58a;border-radius:0 8px 8px 0;font-size:14.5px;color:#2c3e50;line-height:1.7}
   .card blockquote .lb{display:block;font-size:11.5px;color:#9a8c73;letter-spacing:1px;margin-bottom:3px}
   .row{margin:10px 0}
   .row .lbl{font-size:12.5px;color:var(--accent);font-weight:700;letter-spacing:.5px;display:block;margin-bottom:2px}
   .row p{margin:0;font-size:14.5px;color:var(--ink2);line-height:1.75}
   .row ol{margin:2px 0 0;padding-left:20px}
   .row li{font-size:14.5px;color:var(--ink2);line-height:1.7;margin:3px 0}
-  mark{background:#fff0b8;color:inherit;border-radius:3px;padding:0 1px}
+  mark{background:#d8e8ff;color:inherit;border-radius:3px;padding:0 1px}
   .empty{color:var(--muted);font-size:14.5px;padding:8px 2px}
   .hint2{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.6}
-  .pick{display:flex;flex-direction:column;gap:7px}
-  .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  .gt{font-size:12px;color:var(--muted);min-width:52px}
-  .chip2{touch-action:manipulation;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13.5px;color:var(--ink2);font-family:inherit}
-  .chip2.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .selbar{display:none;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin:0 0 10px;flex-wrap:wrap}
-  .selbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font-size:13px;font-family:inherit}
   .lowtag{font-size:11px;color:#a06b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:999px;padding:1px 7px;font-weight:500}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--ink2)}
   footer{
     flex:0 0 auto;background:rgba(246,244,239,.97);backdrop-filter:saturate(180%) blur(8px);
     border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
@@ -68,7 +74,7 @@
   }
   .bar button:active{transform:scale(.98);background:#f0eee8}
   .bar .primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .bar .primary:active{background:#2f4bc4}
+  .bar .primary:active{background:#2f49b5}
   textarea{
     width:100%;display:block;resize:none;border:1px solid var(--line);border-radius:12px;
     background:#fff;color:var(--ink);font:16px/1.55 inherit;padding:11px 12px;
@@ -76,10 +82,15 @@
   }
   textarea:focus{outline:none;border-color:#b9c3f0;box-shadow:0 0 0 3px #e7ebff}
   .tip{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
+  #kbSpace{flex:0 0 auto;height:0}
+  .kwbox{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+  .kwbox .wgroup:last-child{margin-bottom:2px}
   @media (max-width:360px){
     header h1{font-size:16px}
     .bar button{font-size:14px;padding:10px 0}
     .card blockquote{font-size:14px}
+    .bkchip{font-size:15px;padding:10px 12px}
+    .chip2{font-size:13.2px;padding:5px 10px}
   }
   @media (min-width:700px){
     main{max-width:760px;margin:0 auto;width:100%}
@@ -91,13 +102,14 @@
 <body>
 <header>
   <h1>行为心理 · 事例分析</h1>
-  <span class="ver">v1.5 · 2026-12-11</span>
+  <span class="ver">v1.6 · 2026-12-11</span>
 </header>
 
 <main id="out">
   <div class="intro" id="intro">
+    <div class="crumb" id="crumb" style="display:none"></div>
+    <p class="step" id="step"></p>
     <div class="pick" id="picker"></div>
-    <p class="hint2">点选关键词，可多选，选好按「查询」；没有合适的词，就在下面补一句。</p>
   </div>
   <div class="selbar" id="selbar"><span id="seltext"></span><button id="editSel">改条件</button></div>
   <div id="results"></div>
@@ -110,170 +122,359 @@
     <button id="btnC">清屏</button>
   </div>
   <textarea id="q" rows="2" placeholder="补充一句（可不填）"></textarea>
-  <div class="tip">查询结果都留在记录里，按「下载」一次存下</div>
+  <div class="tip">结果都留在记录里，按「下载」一次存下</div>
 </footer>
+<div id="kbSpace"></div>
 
 <script>
 const KB = [
 {
- id:"congcong", name:"从众", book:"社会心理学（迈尔斯 第8版）", chapter:"第6章 从众",
+ id:"congcong", name:"从众", book:"社会心理学（迈尔斯 第8版）", chapter:"第6章 从众", part:"第二编 社会影响", chap:"第6章 从众",
  quote:"尽管有些人从来不从众，但四分之三的人至少有过一次从众行为。研究发现有37%的回答是从众的",
  example:"会上没人吭声，你先说一句「我觉得这样不合适」，接着几个人附和，原本犹豫的人也跟着表态；反过来，前五个人都说「没问题」，你也会把话咽回去。",
  motive:"人在拿不准的时候，会把别人的判断当成信息来源（信息影响）；同时又不想显得不合群（规范影响）。群体越一致、越在意别人怎么看，从众就越强。",
  strategy:["先私下写下自己的判断，再听别人怎么说，别让第一轮发言替你定调。","开会时先独立写、再轮流说，别让第一个说话的人定方向。","多问一句：如果只有我一个人，我会怎么判断？"],
- keywords:["从众","随大流","跟风","附和","大家","不吭声","沉默","群体压力","开会","都这么说","不敢说","少数服从","没意见"]
+ keywords:["从众","随大流","跟风","附和","大家","不吭声","沉默","群体压力","开会","都这么说","不敢说","少数服从","没意见","从众心理","羊群效应","大家都这样","不敢反对","表决","附和别人","怕不合群","跟着做","看别人怎么做","随大流做"]
 },
 {
- id:"fuCONG", name:"服从权威", book:"社会心理学（迈尔斯 第8版）", chapter:"第6章 从众 · 米尔格拉姆实验",
+ id:"fuCONG", name:"服从权威", book:"社会心理学（迈尔斯 第8版）", chapter:"第6章 从众 · 米尔格拉姆实验", part:"第二编 社会影响", chap:"第6章 从众",
  quote:"将近2/3的实验者完全服从了指令",
  example:"领导在群里说「就这么办」，明知有问题也没人提；穿制服的、挂头衔的开口，比十页材料都管用。",
  motive:"面对权威，人会把责任让渡出去，觉得「我只是执行」，这样判断的担子就轻了。",
  strategy:["先问清责任：出了事是执行的人担，还是下指令的人担。","口头指令先记录再执行，重要的事要书面。","分开「职位权力」和「专业判断」：头衔大，不代表这件事上说得对。"],
- keywords:["权威","领导","上司","服从","命令","头衔","专家","指示","执行","不敢提","照做","上级","规定","必须"]
+ keywords:["权威","领导","上司","服从","命令","头衔","专家","指示","执行","不敢提","照做","上级","规定","必须","权威服从","米尔格拉姆","上级要求","领导说","专家说","制服","职位","不敢反驳","按命令办","听领导的"]
 },
 {
- id:"guijin", name:"基本归因错误", book:"社会心理学（迈尔斯 第8版）", chapter:"第3章 社会信念与判断",
+ id:"guijin", name:"基本归因错误", book:"社会心理学（迈尔斯 第8版）", chapter:"第3章 社会信念与判断", part:"第一编 社会思维", chap:"第3章 社会信念与判断",
  quote:"这种个体在归因时低估情境因素作用的倾向，被李• 罗斯（Ross，1977)称为基本归因错误",
  example:"同事迟到，第一反应是「这人不靠谱」；自己迟到，是因为堵车。别人做错是本性，自己做错是环境。",
  motive:"把行为归到人品上比归到情境上省事，也让人更有掌控感。",
  strategy:["评价别人前补一条情境假设：他是不是被时间、任务、资源卡住了。","对事不对人：说具体行为，不给人格下结论。","别人一句话定义你时，主动把背景讲出来。"],
- keywords:["归因","甩锅","人品","误解","误会","背后议论","指责","冤枉","性格","性格问题","就是他","印象差","怪他","这种人"]
+ keywords:["归因","甩锅","人品","误解","误会","背后议论","指责","冤枉","性格","性格问题","就是他","印象差","怪他","这种人","归因错误","都怪他","人品问题","人不行","怪性格","对他有偏见","背后说人","贴标签","一事定人","误解他人"]
 },
 {
- id:"shouyin", name:"首因效应", book:"社会心理学（迈尔斯 第8版）", chapter:"第9章 偏见",
+ id:"shouyin", name:"首因效应", book:"社会心理学（迈尔斯 第8版）", chapter:"第9章 偏见", part:"第三编 社会关系", chap:"第9章 偏见",
  quote:"最先出现的信息最具说服力。第一印象很重要。",
  example:"第一次见面迟到十分钟，后面再守时也难改印象；汇报先讲结论，再解释过程，效果完全不同。",
  motive:"人脑懒得反复修正，最先到的信息成了后面判断的锚。",
  strategy:["重要场合的第一句话、第一张图，先给结论和态度。","被贴了负面标签别急着解释，用一次明确的反例覆盖它。","听别人介绍谁时提醒自己：这是第一印象，不是全部。"],
- keywords:["第一印象","初次见面","见面","印象","先入为主","标签","名声","出道","一上来"]
+ keywords:["第一印象","初次见面","见面","印象","先入为主","标签","名声","出道","一上来","第一眼","刚开始印象","好印象","坏印象","初次","以貌取人","开场","初见","见面第一句"]
 },
 {
- id:"guanghuan", name:"信任光环", book:"社会心理学（迈尔斯 第8版）", chapter:"第7章 说服 · 权威暗示",
+ id:"guanghuan", name:"信任光环", book:"社会心理学（迈尔斯 第8版）", chapter:"第7章 说服 · 权威暗示", part:"第二编 社会影响", chap:"第7章 说服",
  quote:"如果是由于在信任光环的笼罩下，维修工人的制服和医生的头衔迫使我们无条件地赞成",
  example:"穿工装、挂工牌、说几个专业词，报价就能高一截；「专家说」三个字能压住一场争论。",
  motive:"权威符号替人省掉核实成本，大脑默认「有身份＝有本事」。",
  strategy:["先看资质和证据，再看制服和头衔。","问一句：这件事有没有可核对的数据或案例？","对「内部消息」「专家都说」这种话，先当待验证的信息。"],
- keywords:["专家","头衔","制服","权威","身份","医生","老师","专业人士","相信","证照","资质","工牌","穿工装"]
+ keywords:["专家","头衔","制服","权威","身份","医生","老师","专业人士","相信","证照","资质","工牌","穿工装","光环效应","专业光环","穿白大褂","权威人士","名气","学历","身份光环","迷信专家","信专家","资质证书"]
 },
 {
- id:"keban", name:"刻板印象", book:"社会心理学（迈尔斯 第8版）", chapter:"第9章 偏见",
+ id:"keban", name:"刻板印象", book:"社会心理学（迈尔斯 第8版）", chapter:"第9章 偏见", part:"第三编 社会关系", chap:"第9章 偏见",
  quote:"当刻板印象是过度概括或明显不对的时候就会出问题。",
  example:"「东北人都能喝」「年轻人吃不了苦」「干这行的都油」——一句话就把一个人归了类。",
  motive:"把人分类能省认知成本，但概括过头就会漏掉个体差异。",
  strategy:["评价具体的人时，用具体事实替换群体标签。","被人贴标签时，回一件具体的事：这次我做了什么，你可以看。","听到自己在说「都」「总是」时，停下来找反例。"],
- keywords:["刻板","标签","偏见","歧视","地域","群体","一概而论","分类","都这样","东北","年轻人","外地人"]
+ keywords:["刻板","标签","偏见","歧视","地域","群体","一概而论","分类","都这样","东北","年轻人","外地人","地域黑","群体标签","这类人","那种人","按群体判断","成见","以偏概全","东北人"]
 },
 {
- id:"qgett", name:"去个体化", book:"社会心理学（迈尔斯 第8版）", chapter:"第8章 群体影响",
+ id:"qgett", name:"去个体化", book:"社会心理学（迈尔斯 第8版）", chapter:"第8章 群体影响", part:"第二编 社会影响", chap:"第8章 群体影响",
  quote:"高水平的社会唤起与责任扩散的结合有可能使人们放弃自己的道德约束或者丧失自己的个性。",
  example:"一群人在群里围攻一个人，单拎出谁都不好意思说那么重的话；匿名账号骂人比当面狠。",
  motive:"人多、匿名、情绪被煽起来时，自我约束会松，责任被摊薄。",
  strategy:["不在情绪最高点、不在群里公开处决一个人。","重话说当面或单独说，别借群体的气势。","看到群里一边倒时，先退出十分钟再决定跟不跟。"],
- keywords:["群体","匿名","网暴","围攻","骂人","起哄","群里","人多","一起","跟风骂","刷屏","人肉"]
+ keywords:["群体","匿名","网暴","围攻","骂人","起哄","群里","人多","一起","跟风骂","刷屏","人肉","网络暴力","匿名骂人","群体愤怒","人多胆大","线上攻击","围攻某人","群起而攻","失序","去个性化","起哄围攻"]
 },
 {
- id:"zeren", name:"责任扩散", book:"社会心理学（迈尔斯 第8版）", chapter:"第8章 群体影响 / 第12章 利他",
+ id:"zeren", name:"责任扩散", book:"社会心理学（迈尔斯 第8版）", chapter:"第8章 群体影响 / 第12章 利他", part:"第二编 社会影响", chap:"第8章 群体影响",
  quote:"社会懈怠实验表明群体能扩散责任。一旦唤起和责任扩散结合到一起，常规的约束就会变小",
  example:"路边有人倒地，围了一圈没人打120，每个人都以为别人会打。",
  motive:"责任被在场的人数分摊，「总有人会管」就成了不动手的理由。",
  strategy:["需要帮忙时指定一个人：「穿蓝衣服的先生，请您打120。」","自己在场就做那个被指定的人，别等别人。","团队任务明确到人，别留「大家一起」的模糊地带。"],
- keywords:["责任","旁观","帮助","帮忙","见义勇为","没人管","大家一起","推卸","推给我","甩责任","出事"]
+ keywords:["责任","旁观","帮助","帮忙","见义勇为","没人管","大家一起","推卸","推给我","甩责任","出事","旁观者效应","见死不救","没人帮忙","责任分散","推诿","大家都有责任","没人负责","踢皮球","不关我事"]
 },
 {
- id:"leibang", name:"断言·重复·传染", book:"乌合之众（勒庞）", chapter:"第二卷 群体的意见与信念",
+ id:"leibang", name:"断言·重复·传染", book:"乌合之众（勒庞）", chapter:"第二卷 群体的意见与信念", part:"第二卷 群体的意见与信念", chap:"第一章 群体的意见和信念中的间接因素",
  quote:"夸大其辞、言之凿凿、不断重复，绝对不以说理的方式证明任何事情，是说服群众的不二法门。",
  example:"短视频里一句话反复喊，配上大字幕和音乐，看多了就信了；谣言越简短越容易传开。",
  motive:"群体要的是情绪和确定性，不是论证；重复制造熟悉感，熟悉感又被当成真实。",
  strategy:["反复出现的口号，先找原始出处和数据。","把「大家都这么说」翻译成「谁最先说的」。","隔一天再判断，别在情绪被点着时下结论。"],
- keywords:["宣传","谣言","口号","煽动","短视频","洗脑","传销","说服","重复","传开","标题党","断言","带节奏","营销号","说得很满","话说得满","打包票"]
+ keywords:["宣传","谣言","口号","煽动","短视频","洗脑","传销","说服","重复","传开","标题党","断言","带节奏","营销号","说得很满","话说得满","打包票","洗脑宣传","口号重复","造势","舆论","煽动情绪","谣言扩散","重复灌输","营销洗脑","喊口号"]
 },
 {
- id:"huihui", name:"互惠规范", book:"社会心理学（迈尔斯 第8版）", chapter:"第12章 利他",
+ id:"huihui", name:"互惠规范", book:"社会心理学（迈尔斯 第8版）", chapter:"第12章 利他", part:"第三编 社会关系", chap:"第12章 利他",
  quote:"研究帮助行为的研究者们确认了两种驱动利他主义的社会规范：互惠规范和社会责任规范。",
  example:"先塞给你小样、先帮个小忙，再提要求；收了礼就不好意思拒绝。",
  motive:"受人好处会生出亏欠感，还人情是被社会认可的事。",
  strategy:["分清「人情」和「交易」：小恩小惠不等于你必须答应大事。","当场把话说明：「东西我收下，事我按规矩办。」","对突然的热情多问一句：他图什么？"],
- keywords:["人情","送礼","小恩小惠","亏欠","回礼","帮忙","请客","互惠","送东西","不收不好","欠人情","先给","送我","送了我","不信任","欠"]
+ keywords:["人情","送礼","小恩小惠","亏欠","回礼","帮忙","请客","互惠","送东西","不收不好","欠人情","先给","送我","送了我","不信任","欠","互惠原理","受人之惠","礼尚往来","先给好处","不好意思拒绝","还人情","免费试用"]
 },
 {
- id:"chengnuo", name:"承诺与一致", book:"社会心理学（迈尔斯 第8版）", chapter:"第4章 行为和态度",
+ id:"chengnuo", name:"承诺与一致", book:"社会心理学（迈尔斯 第8版）", chapter:"第4章 行为和态度", part:"第一编 社会思维", chap:"第4章 行为和态度",
  quote:"聪明的说客们往往知道这一点。销售员所提的问题往往会鼓励我们对其所推销的东西做积极的评价",
  example:"先用几个小问题让你答「是」，再提大要求；公开表过态，后面就不好反悔。",
  motive:"人要保持前后一致，公开承诺等于把面子押了上去。",
  strategy:["大决定前别轻易公开表态，给自己留改主意的空间。","被追问「你不是说过吗」，就答：当时信息不全，现在改了。","先小后大的请求，第二次可以直接拒绝。"],
- keywords:["承诺","答应","表态","不好意思","反悔","销售","推销","人情绑架","当场","逼我","定金","说好了","不买","就说不"]
+ keywords:["承诺","答应","表态","不好意思","反悔","销售","推销","人情绑架","当场","逼我","定金","说好了","不买","就说不","一致性原理","说到做到","表过态","签过字","公开承诺","一步步答应","先小后大","不好意思改口","骑虎难下"]
 },
 {
- id:"shaoshu", name:"少数派影响", book:"社会心理学（迈尔斯 第8版）", chapter:"第8章 群体影响 · 一致性",
+ id:"shaoshu", name:"少数派影响", book:"社会心理学（迈尔斯 第8版）", chapter:"第8章 群体影响 · 一致性", part:"第二编 社会影响", chap:"第8章 群体影响",
  quote:"比起摇摆不定的少数派，那些坚持自己立场的少数派更具有影响力",
  example:"开会讨论一个方案，只有你一个人觉得有问题。第一次说，没人接；第二次、第三次你还这么说，理由每次一样。慢慢地有人开始问细节，最后方案改了。",
  motive:"少数派不靠人多，靠一致和坚持：立场稳、理由不摇摆，多数派就会怀疑自己是不是漏了什么。",
  strategy:["只有你一个人反对时，把理由写下来，每次说法保持一致，别今天一个说法明天一个说法。","别把话说满也别改口，摆事实，剩下的交给时间。","多数派里有人开始动摇时，先看他说得有没有道理，别急着跟。"],
- keywords:["少数派","少数","一个人反对","只有我反对","都说对","不敢说","坚持","影响","异议","反对"]
+ keywords:["少数派","少数","一个人反对","只有我反对","都说对","不敢说","坚持","影响","异议","反对","坚持己见","孤军","不同意见","少数意见","坚持立场","一个人坚持","唱反调","反对方"]
 },
 {
- id:"wuzhu", name:"习得性无助", book:"社会心理学（迈尔斯 第8版）", chapter:"第2章 社会中的自我",
+ id:"wuzhu", name:"习得性无助", book:"社会心理学（迈尔斯 第8版）", chapter:"第2章 社会中的自我", part:"第一编 社会思维", chap:"第2章 社会中的自我",
  quote:"被关入笼内而无法逃避电击的狗，会习得一种无助感。",
  example:"反复被否定、怎么做都不对之后，人就不试了，机会来了也躲。",
  motive:"多次努力无效，人会从「这次不行」推成「永远不行」。",
  strategy:["把大目标切小，先找回「我做得到」的体验。","记下每一次有效的行动，哪怕很小。","分开两件事：这件事我控制不了，不等于我什么都控制不了。"],
- keywords:["无助","放弃","躺平","失望","没希望","努力没用","否定","挫折","怎么做都不对","算了"]
+ keywords:["无助","放弃","躺平","失望","没希望","努力没用","否定","挫折","怎么做都不对","算了","习得性无助","怎么努力都失败","自我否定","无望","被打击","放弃尝试","认命","怎么都不对"]
 },
 {
- id:"kexindu", name:"可信度与说服", book:"社会心理学（迈尔斯 第8版）", chapter:"第7章 说服",
+ id:"kexindu", name:"可信度与说服", book:"社会心理学（迈尔斯 第8版）", chapter:"第7章 说服", part:"第二编 社会影响", chap:"第7章 说服",
  quote:"有关锻炼益处的报告如果来自皇家科学院或者国家科学院就要比来自小报让人觉得可信得多。",
  example:"同样的建议，署名专家和匿名网友，信的人完全不是一个量级。",
  motive:"人用来源的专业性和可信赖性，替代自己核实。",
  strategy:["先看来源是谁、凭什么这么说。","警惕「专家」身份和话题不匹配。","重要信息找两个独立来源交叉验证。"],
- keywords:["可信","专家","来源","消息","证据","权威","谣言","真假","新闻","听说","据说","网友"]
+ keywords:["可信","专家","来源","消息","证据","权威","谣言","真假","新闻","听说","据说","网友","可信度","消息来源","传闻","权威背书","来源可靠","网上说的","专家背书"]
 },
 {
- id:"jihua", name:"群体极化", book:"社会心理学（迈尔斯 第8版）", chapter:"第8章 群体影响",
+ id:"jihua", name:"群体极化", book:"社会心理学（迈尔斯 第8版）", chapter:"第8章 群体影响", part:"第二编 社会影响", chap:"第8章 群体影响",
  quote:"研究者发现实际上是讨论加强了原本的主导观点",
  example:"本来只是「有点担心」的一群人，聊完变成「必须马上处理」；同温层越聊越极端。",
  motive:"讨论时听到的多是支持原有立场的信息，立场就被推得更远。",
  strategy:["决策前让不同意见先发言，或用匿名方式收集。","给自己留一个「反方论证」的环节。","发现群里情绪在升级，就暂停讨论。"],
- keywords:["群体","讨论","极化","越来越","极端","同温层","群聊","升级","越说越","气氛","吵起来"]
+ keywords:["群体","讨论","极化","越来越","极端","同温层","群聊","升级","越说越","气氛","吵起来","越讨论越极端","回声室","群里越说越激动","立场变硬","意见极端化","带节奏讨论","群聊升级"]
 },
 {
- id:"ganran", name:"情绪传染", book:"乌合之众（勒庞）", chapter:"第一卷 群体的一般特征",
+ id:"ganran", name:"情绪传染", book:"乌合之众（勒庞）", chapter:"第一卷 群体的一般特征", part:"第一卷 群体心理", chap:"第一章 群体的一般特征",
  quote:"在群体中，每种感情和行动都有传染性",
  example:"一个群里有人先发火，几句话之后所有人都开始骂；现场有人哭，旁边的人也跟着掉眼泪。",
  motive:"情绪是会传染的：在群体里，人容易放弃自己的节奏，跟着最强烈的那个情绪走，而且会被放大。",
  strategy:["发现自己情绪被带起来时，先离开现场或退出群聊十分钟。","在群里先看事实，再看情绪；别在第一波愤怒里表态。","要影响一群人，先稳住自己的语气，情绪比道理传得快。"],
- keywords:["情绪","传染","感染","愤怒","带节奏","群情","激动","哭","气氛","吵架","跟风"]
+ keywords:["情绪","传染","感染","愤怒","带节奏","群情","激动","哭","气氛","吵架","跟风","跟着激动","气氛带跑","群体情绪","一起愤怒","情绪感染","被带节奏","群情激愤","哭成一片"]
 },
 {
- id:"yinxiang", name:"印象管理（自我展示）", book:"社会心理学（迈尔斯 第8版）", chapter:"第2章 社会中的自我 · 自我展示",
+ id:"yinxiang", name:"印象管理（自我展示）", book:"社会心理学（迈尔斯 第8版）", chapter:"第2章 社会中的自我 · 自我展示", part:"第一编 社会思维", chap:"第2章 社会中的自我",
  quote:"我们人类似乎不仅以自我美化的方式来认识自己，也同样以受赞许的方式来向他人展示自己",
  example:"开会时把电话开免提、在走廊上大声讲工作，让所有人听见；轮到家里的事，就走到外面悄悄说。",
  motive:"人会在别人面前经营一个形象，让人看到「我很忙、我很重要」；私事只在没人看的地方处理。这不是虚伪，是自我展示，只是用力过猛时旁人会觉得在做样子。",
  strategy:["先分清哪些是工作需要的公开沟通，哪些只是做给别人看的。","别人在你面前表演时，别急着戳穿，先看他实际交付了什么。","自己要展示时，用结果说话比用音量省力。"],
- keywords:["装","炫耀","显摆","表现","给人看","让人看到","大声","电话","面子","形象","人前","表演","刷存在感","做样子","让人听到","张扬","功劳","邀功","露脸"]
+ keywords:["装","炫耀","显摆","表现","给人看","让人看到","大声","电话","面子","形象","人前","表演","刷存在感","做样子","让人听到","张扬","功劳","邀功","露脸","印象管理","自我呈现","摆拍","表演型","好面子","装忙","刷存在","人前一套","塑造形象","晒","立人设","让别人看见"]
 },
 {
- id:"zifangai", name:"自我妨碍", book:"社会心理学（迈尔斯 第8版）", chapter:"第2章 社会中的自我 · 自我妨碍",
+ id:"zifangai", name:"自我妨碍", book:"社会心理学（迈尔斯 第8版）", chapter:"第2章 社会中的自我 · 自我妨碍", part:"第一编 社会思维", chap:"第2章 社会中的自我",
  quote:"有时人们通过设置障碍物来阻挠自己获得成功",
  example:"大考前夜打游戏到很晚，考砸了就说「我没复习」；项目一开始就拖着，做不好也有个说法。",
  motive:"先给自己设个障碍，失败了可以怪障碍，不是我不行；保住了面子，代价是成功率变低。",
  strategy:["发现自己临事之前总在制造麻烦，先记下来，看是不是怕失败。","把「我没准备好」换成「我先做一版」，降低对一次做好的执念。","听别人说「他就是不认真」时，先看看有没有别的压力。"],
- keywords:["拖延","摆烂","考前","考试前","熬夜","找借口","找理由","没准备","没复习","做不好","失败","障碍","拖","借口","打游戏","刷手机","刷剧","临时","来不及"]
+ keywords:["拖延","摆烂","考前","考试前","熬夜","找借口","找理由","没准备","没复习","做不好","失败","障碍","拖","借口","打游戏","刷手机","刷剧","临时","来不及","故意拖延","考前摆烂","找台阶","还没准备","故意不做","降低期待","怕失败","自我设障","临时抱佛脚"]
 },
 {
- id:"shebijiao", name:"社会比较", book:"社会心理学（迈尔斯 第8版）", chapter:"第2章 社会中的自我",
+ id:"shebijiao", name:"社会比较", book:"社会心理学（迈尔斯 第8版）", chapter:"第2章 社会中的自我", part:"第一编 社会思维", chap:"第2章 社会中的自我",
  quote:"我们周围的其他人会帮我们树立富有或贫穷、聪明或愚蠢、高大或矮小的标准：我们把自己和他人进行比较",
  example:"同事升职、同学买房，本来过得还行，一比较就觉得自己差一截；刷朋友圈越刷越焦虑。",
  motive:"人没有一把绝对的尺子，只能拿身边的人当参照；向上比较最容易带出不满。",
  strategy:["换参照系：跟一年前的自己比，而不是跟最光鲜的那几个人比。","减少高强度的向上比较，比如少刷特定人的动态。","把「他比我强」拆成具体差距，看哪些能学、哪些不必学。"],
- keywords:["比较","别人","不如","羡慕","嫉妒","朋友圈","同事升职","同学","攀比","焦虑","比不过","落差"]
+ keywords:["比较","别人","不如","羡慕","嫉妒","朋友圈","同事升职","同学","攀比","焦虑","比不过","落差","比上比下","比较心理","别人家的","朋友圈晒","同龄人压力","焦虑比较","落差感","攀比心","比不上"]
 }
 ];
 
 
 const $ = s => document.querySelector(s);
 const out = $('#results'), intro = $('#intro'), ta = $('#q');
-const KEY_SRC = ['book','chapter'];
+const stepEl = $('#step'), crumbEl = $('#crumb'), pickerEl = $('#picker');
 
+/* ---------- 五本书（第一级，互斥） ---------- */
+const BOOKS = [
+  {k:'社会心理学（迈尔斯 第8版）', s:'社会心理学',  n:'迈尔斯 第8版'},
+  {k:'乌合之众（勒庞）',           s:'乌合之众',    n:'勒庞'},
+  {k:'普通心理学（彭聃龄）',       s:'普通心理学',  n:'彭聃龄'}
+];
+
+const uniq = a => [...new Set(a.filter(Boolean))];
+/* 中文数字：十二→12、第十四→14、一百八十八→188 */
+const CN = {零:0,一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10,百:100};
+function cnNum(s){
+  let total = 0, cur = 0;
+  for(const ch of s){
+    const v = CN[ch];
+    if(v === undefined) continue;
+    if(v === 10 || v === 100){ total += (cur || 1) * v; cur = 0; }
+    else cur = v;
+  }
+  return total + cur;
+}
+function orderKey(label){
+  const m = String(label).match(/^第([一二三四五六七八九十百零]+|\d+)(编|章|节|卷|篇|部分)/);
+  if(!m) return 999;
+  return /^\d+$/.test(m[1]) ? Number(m[1]) : cnNum(m[1]);
+}
+const byOrder = a => a.slice().sort((x, y) => orderKey(x) - orderKey(y) || a.indexOf(x) - a.indexOf(y));
+const entsOf = book => KB.filter(e => e.book === book);
+const partsOf = book => byOrder(uniq(entsOf(book).map(e => e.part)));
+const chapsOf = (book, part) => byOrder(uniq(entsOf(book).filter(e => !part || e.part === part).map(e => e.chap)));
+const entsIn = (book, part, chap) => entsOf(book).filter(e => (!part || e.part === part) && e.chap === chap);
+const shortOf = k => (BOOKS.find(b => b.k === k) || {s:k}).s;
+
+/* ---------- 状态 ---------- */
+let view = {book:null, part:null, chap:null};   // 当前钻到哪一层
+let sel = new Set();                            // 选中的关键词
+let wordEnts = {};                              // 关键词 -> 所属条目 id 数组
+let wordChap = {};                              // 关键词 -> 所属章节（范围按章算）
+
+function chapKey(e){ return [e.book, e.part || '', e.chap].join('|'); }
+function scopeIds(){
+  // 选中某个词，就把这个词所在的整章都算进范围（同章的其它条目也能命中）
+  const keys = new Set();
+  for(const w of sel) if(wordChap[w]) keys.add(wordChap[w]);
+  const s = new Set();
+  if(!keys.size){ for(const w of sel) (wordEnts[w] || []).forEach(id => s.add(id)); return s; }
+  for(const e of KB) if(keys.has(chapKey(e))) s.add(e.id);
+  return s;
+}
+function pathText(){
+  const p = [];
+  if(view.book) p.push(shortOf(view.book));
+  if(view.part) p.push(view.part);
+  if(view.chap) p.push(view.chap);
+  return p.join(' › ');
+}
+/* 选中的词可能跨章，按词所属条目反推范围 */
+function scopePath(){
+  const ids = scopeIds();
+  if(!ids.size) return pathText();
+  const es = KB.filter(e => ids.has(e.id));
+  const bs = uniq(es.map(e => e.book));
+  if(bs.length > 1) return '多本书';
+  const ps = uniq(es.map(e => e.part));
+  const cs = uniq(es.map(e => e.chap));
+  const p = [shortOf(bs[0])];
+  if(ps.length === 1 && ps[0]) p.push(ps[0]);
+  if(cs.length === 1) p.push(cs[0]); else p.push('多章');
+  return p.join(' › ');
+}
+
+/* ---------- 渲染目录 ---------- */
+function btnBook(b){
+  const el = document.createElement('button');
+  el.className = 'bkchip';
+  const n = entsOf(b.k).length;
+  el.innerHTML = '<span>' + esc(b.s) + '</span>' +
+    '<span class="cnt">' + (n ? n + ' 条' : '未收录') + '</span>';
+  el.onclick = () => { view = {book:b.k, part:null, chap:null}; clearSel(); renderPanel(); };
+  return el;
+}
+function btnStep(label, cnt, onclick){
+  const el = document.createElement('button');
+  el.className = 'bkchip';
+  el.innerHTML = '<span>' + esc(label) + '</span>' +
+    '<span class="cnt">' + (cnt ? cnt + ' 条' : '') + '</span>';
+  el.onclick = onclick;
+  return el;
+}
+function crumb(){
+  crumbEl.innerHTML = '';
+  if(!view.book){ crumbEl.style.display = 'none'; return; }
+  crumbEl.style.display = 'flex';
+  const back = document.createElement('button');
+  back.textContent = '‹ 上一层';
+  back.onclick = goBack;
+  crumbEl.appendChild(back);
+  const p = document.createElement('span');
+  p.className = 'path';
+  p.textContent = pathText();
+  crumbEl.appendChild(p);
+}
+function goBack(){
+  if(view.chap) view.chap = null;
+  else if(view.part) view.part = null;
+  else view.book = null;
+  renderPanel();
+}
+
+function renderPanel(){
+  pickerEl.innerHTML = '';
+  crumb();
+
+  // 第一级：五本书
+  if(!view.book){
+    stepEl.textContent = '先选一本书';
+    BOOKS.forEach(b => pickerEl.appendChild(btnBook(b)));
+    return;
+  }
+  const ents = entsOf(view.book);
+
+  // 这本书没收录
+  if(!ents.length){
+    stepEl.textContent = '这本书暂未收录条目';
+    const d = document.createElement('p');
+    d.className = 'empty';
+    d.textContent = '普通心理学这本目前只作备用，还没有从里面取句；先用另外两本，或直接在下面写一句查。';
+    pickerEl.appendChild(d);
+    return;
+  }
+
+  const parts = partsOf(view.book);
+
+  // 第二级：书的目录（编 / 法律）
+  if(parts.length && !view.part){
+    stepEl.textContent = '选目录';
+    parts.forEach(p => {
+      const c = entsOf(view.book).filter(e => e.part === p).length;
+      pickerEl.appendChild(btnStep(p, c, () => { view.part = p; view.chap = null; renderPanel(); }));
+    });
+    return;
+  }
+  const part = view.part;
+
+  // 第三级：章节目录
+  if(!view.chap){
+    const cs = chapsOf(view.book, part);
+    stepEl.textContent = '选一章';
+    cs.forEach(c => {
+      const n = entsIn(view.book, part, c).length;
+      pickerEl.appendChild(btnStep(c, n, () => { view.chap = c; renderPanel(); }));
+    });
+    return;
+  }
+
+  // 第四级：这一章的关键词（按条目分组）
+  const list = entsIn(view.book, part, view.chap);
+  const totalWords = list.reduce((n, e) => n + e.keywords.length, 0);
+  stepEl.textContent = '点关键词（可多选，共 ' + totalWords + ' 个，多的可上下滑）';
+  const kwbox = document.createElement('div');
+  kwbox.className = 'kwbox';
+  list.forEach(e => {
+    const box = document.createElement('div');
+    box.className = 'wgroup';
+    const lab = document.createElement('span');
+    lab.className = 'wlab';
+    lab.textContent = e.name;
+    box.appendChild(lab);
+    const row = document.createElement('div');
+    row.className = 'grp';
+    e.keywords.forEach(w => {
+      const b = document.createElement('button');
+      b.className = 'chip2' + (sel.has(w) ? ' on' : '');
+      b.textContent = w;
+      b.onclick = () => {
+        if(sel.has(w)){ sel.delete(w); }
+        else { sel.add(w); wordEnts[w] = uniq([...(wordEnts[w]||[]), e.id]); wordChap[w] = chapKey(e); }
+        b.classList.toggle('on');
+        syncSelbar();
+      };
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+    kwbox.appendChild(box);
+  });
+  pickerEl.appendChild(kwbox);
+}
+
+/* ---------- 匹配 ---------- */
 function strip(s){ return s.replace(/[\s，。！？、,.!?;；:："'“”‘’「」（）()【】—…·]/g,''); }
 function grams(s){
   s = strip(s).toLowerCase();
@@ -281,7 +482,7 @@ function grams(s){
   for(let i=0;i<s.length-1;i++) set.add(s.slice(i,i+2));
   return set;
 }
-const SYN = {"装":"印象管理","显摆":"印象管理","炫耀":"印象管理","表演":"印象管理","给人看":"印象管理","大声":"印象管理","刷存在感":"印象管理","做样子":"印象管理","攀比":"社会比较","羡慕":"社会比较","嫉妒":"社会比较","拖延":"自我妨碍","找借口":"自我妨碍","摆烂":"自我妨碍","一群人一起":"去个体化","围攻":"去个体化","送礼":"互惠","当场":"承诺"};
+const SYN = {"辞退":"违法辞退","开除":"违法辞退","解除":"违法辞退","加班":"加班费","试用":"试用期","押金":"定金","订金":"定金","借条":"民间借款","欠条":"民间借款","房租":"买卖不破租赁","租房":"买卖不破租赁","遗嘱":"打印遗嘱","遗产":"代位继承","离婚":"离婚冷静期","股东":"股东查账","欠税":"欠税","竞业":"竞业限制"};
 const DF = (() => {
   const df = {};
   for(const e of KB){
@@ -291,11 +492,23 @@ const DF = (() => {
   return df;
 })();
 function idf(g){ return Math.log(1 + KB.length / (DF[g] || 1)); }
+function kwHits(e, q){
+  const ql = (q || '').toLowerCase();
+  let strong = 0, weak = 0;
+  for(const k of e.keywords){
+    if(!k) continue;
+    if(ql.includes(k)) strong++;
+    else if(ql.length >= 2 && k.length > ql.length && k.includes(ql)) weak++;
+  }
+  return {strong, weak};
+}
 function scoreEntry(e, q){
   const ql = q.toLowerCase();
   let s = 0;
   for(const k of e.keywords){
+    if(!k) continue;
     if(ql.includes(k)) s += 8;
+    else if(ql.length >= 2 && k.length > ql.length && k.includes(ql)) s += 3;
     else if(k.length>=2 && ql.includes(k.slice(0,2))) s += 2;
   }
   if(ql.includes(e.name)) s += 25;
@@ -312,50 +525,26 @@ function scoreEntry(e, q){
   s += ov2 * 0.7;
   return s;
 }
-const CHIPS = [{"g": "群体", "words": ["从众", "群体", "围攻", "网暴", "匿名", "开会", "大家一起", "不吭声"]}, {"g": "权威", "words": ["领导", "专家", "头衔", "谣言", "洗脑", "传销", "宣传", "相信"]}, {"g": "面子人情", "words": ["炫耀", "显摆", "给人看", "大声", "面子", "送礼", "人情", "承诺", "推销", "当场"]}, {"g": "偏见冲突", "words": ["偏见", "标签", "甩锅", "指责", "冤枉", "比较", "攀比"]}, {"g": "自己", "words": ["拖延", "无助", "放弃", "焦虑", "嫉妒", "误解"]}, {"g": "情绪", "words": ["情绪", "愤怒", "气氛", "带节奏", "吵架"]}];
-let sel = new Set();
-function buildPicker(){
-  const box = document.getElementById('picker');
-  box.innerHTML = '';
-  CHIPS.forEach(g => {
-    const row = document.createElement('div');
-    row.className = 'grp';
-    const lab = document.createElement('span');
-    lab.className = 'gt';
-    lab.textContent = g.g;
-    row.appendChild(lab);
-    g.words.forEach(w => {
-      const b = document.createElement('button');
-      b.className = 'chip2' + (sel.has(w) ? ' on' : '');
-      b.textContent = w;
-      b.onclick = () => {
-        if(sel.has(w)) sel.delete(w); else sel.add(w);
-        b.classList.toggle('on');
-      };
-      row.appendChild(b);
-    });
-    box.appendChild(row);
-  });
+function poolEntries(){
+  const ids = scopeIds();
+  if(!ids.size) return KB.slice();
+  const p = KB.filter(e => ids.has(e.id));
+  return p.length ? p : KB.slice();
 }
-function matchChips(){
-  return KB.map(e => ({e, c: e.keywords.filter(k => sel.has(k)).length}))
-           .filter(x => x.c > 0)
-           .sort((a,b) => b.c - a.c || KB.indexOf(a.e) - KB.indexOf(b.e))
-           .slice(0, 3).map(x => x.e);
-}
-function overlap(a, b){ let n=0; for(const g of a) if(b.has(g)) n++; return n; }
 function rankEntry(e, q){
   const ql = q.toLowerCase();
-  const k = e.keywords.filter(x => ql.includes(x)).length;
+  const kh = kwHits(e, q);
+  const k = kh.strong + kh.weak * 0.5;
   let syn = 0;
   for(const s in SYN){
     if(ql.includes(s) && e.name.indexOf(SYN[s]) === 0) syn = 1;
   }
   return {e, k, syn, s: scoreEntry(e, q)};
 }
-function pickTop(q, n=3){
-  const scored = KB.map(e => rankEntry(e, q)).sort((a,b) => (b.k + b.syn*1.5) - (a.k + a.syn*1.5) || b.s - a.s);
+function pickTop(q, n, pool){
+  const scored = pool.map(e => rankEntry(e, q)).sort((a,b) => (b.k + b.syn*1.5) - (a.k + a.syn*1.5) || b.s - a.s);
   const best = scored[0];
+  if(!best) return {list:[], fallback:false, low:new Set()};
   const evid = x => x.k + x.syn;
   if(evid(best) >= 1){
     const picked = [best];
@@ -369,13 +558,26 @@ function pickTop(q, n=3){
       low: new Set(picked.filter(x => x.s < best.s * 0.6).map(x => x.e.name))
     };
   }
-  // 没有任何关键词命中：只看文本重合，最多给两条，并标明不完全贴合
   const near = scored.filter(x => x.s >= 12).slice(0, 2);
   return {list: near.map(x => x.e), fallback: near.length > 0, low: new Set()};
 }
+function rankChips(pool, text){
+  // 选中的词 + 输入框补充的文字，两边任一命中都算候选
+  const q = text || '';
+  return pool.map(e => {
+    const c = e.keywords.filter(k => sel.has(k)).length;
+    const kh = q ? kwHits(e, q) : {strong:0, weak:0};
+    const kt = kh.strong + kh.weak * 0.5;
+    return {e, c, kt, s: q ? scoreEntry(e, q) : 0};
+  })
+  .filter(x => x.c > 0 || x.kt > 0)
+  .sort((a,b) => (b.c + b.kt) - (a.c + a.kt) || b.s - a.s)
+  .slice(0, 3).map(x => x.e);
+}
 function esc(s){ return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 function mark(s, q){
-  const kws = KB.flatMap(e=>e.keywords).filter(k => q.includes(k)).sort((a,b)=>b.length-a.length);
+  if(!q) return esc(s);
+  const kws = [...sel, ...KB.flatMap(e=>e.keywords)].filter(k => k && q.includes(k)).sort((a,b)=>b.length-a.length);
   let h = esc(s);
   for(const k of kws.slice(0,12)){
     if(!k) continue;
@@ -386,7 +588,11 @@ function mark(s, q){
 function render(q, list, fallback, low){
   low = low || new Set();
   if(!list.length){
-    out.innerHTML = '<div class="empty">没有匹配到明确的原理。换个说法再试：把「谁做了什么、你什么感受」写具体，或者点上面的示例。</div>';
+    const inScope = !!view.chap;
+    out.innerHTML = '<div class="empty">' +
+      (inScope ? '这一章里没有匹配到原理。点「改条件」换一章，或清屏后写一句再查。'
+               : '没有匹配到明确的原理。换个说法再试：写清「谁、在什么场合、做了什么、你怎么想」，或者按书→目录→章→关键词再找。') +
+      '</div>';
     return;
   }
   out.innerHTML = '';
@@ -398,7 +604,7 @@ function render(q, list, fallback, low){
     tip.style.borderRadius = '12px';
     tip.style.padding = '10px 12px';
     tip.style.marginBottom = '12px';
-    tip.textContent = '没有完全贴合的条目，先看最接近的两条；把「谁做了什么」写具体一点会更准。';
+    tip.textContent = '没有完全贴合的条目，先看最接近的两条；把「谁、在哪、做了什么、你当时怎么想」写具体一点会更准。';
     out.appendChild(tip);
   }
   list.forEach((e, i) => {
@@ -417,39 +623,63 @@ function render(q, list, fallback, low){
   out.scrollTop = 0;
   resetScroll();
 }
+
+/* ---------- 已选条 ---------- */
+function syncSelbar(){
+  const bar = $('#selbar');
+  const words = [...sel];
+  if(!words.length){ bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  const p = scopePath();
+  $('#seltext').innerHTML = (p ? '<span class="sp">' + esc(p) + '</span> · ' : '') +
+    '已选：' + esc(words.join(' · '));
+}
+function clearSel(){
+  sel.clear(); wordEnts = {}; wordChap = {};
+  $('#selbar').style.display = 'none';
+}
+
+/* ---------- 查询 / 清屏 / 导出 ---------- */
 const log = [];
 function doQuery(){
   const text = ta.value.trim();
-  let list = [], fallback = false, low = new Set(), label = '';
-  if(sel.size){
-    list = matchChips();
-    label = [...sel].join(' ');
-    if(!list.length){ render(label, [], false, low); return; }
-  } else if(text){
-    const r = pickTop(text, 3);
-    list = r.list; fallback = r.fallback; low = r.low; label = text;
-  } else {
-    out.innerHTML = '<div class="empty">先点上面的关键词（可多选），或者在下边写一句。</div>';
+  const words = [...sel];
+  if(!words.length && !text){
+    out.innerHTML = '<div class="empty">先按书 → 目录 → 章 → 关键词选，或者在下边写一句。</div>';
     return;
   }
+  const pool = poolEntries();
+  let list = [], fallback = false, low = new Set();
+  if(words.length){
+    list = rankChips(pool, text);
+    if(!list.length && text){
+      const r = pickTop(text, 3, pool);
+      list = r.list; fallback = r.fallback; low = r.low;
+    }
+  } else {
+    const r = pickTop(text, 3, pool);
+    list = r.list; fallback = r.fallback; low = r.low;
+  }
+  const label = (words.join(' ') + (text ? ' ' + text : '')).trim();
   intro.style.display = 'none';
-  document.getElementById('selbar').style.display = sel.size ? 'flex' : 'none';
-  document.getElementById('seltext').textContent = '已选：' + [...sel].join(' · ');
+  syncSelbar();
   render(label, list, fallback, low);
-  log.push({t:new Date(), q:label, res:list.map(e=>({name:e.name, low:low.has(e.name)})), fallback, ok:list.length>0});
+  log.push({t:new Date(), q:label, path:scopePath(), res:list.map(e=>({name:e.name, low:low.has(e.name)})), fallback, ok:list.length>0});
   resetScroll();
 }
 $('#btnQ').onclick = doQuery;
 $('#btnC').onclick = () => {
-  ta.value = ''; ta.style.height = 'auto';
-  sel.clear(); buildPicker();
+  ta.value = '';
+  ta.style.height = 'auto';
+  clearSel();
+  view = {book:null, part:null, chap:null};
   out.innerHTML = ''; intro.style.display = '';
-  document.getElementById('selbar').style.display = 'none';
+  renderPanel();
   ta.blur();                       // 清屏后回初始界面，不唤键盘
   resetScroll();
   setTimeout(() => { fitViewport(); resetScroll(); }, 60);
 };
-$('#editSel').onclick = () => { intro.style.display = ''; resetScroll(); };
+$('#editSel').onclick = () => { intro.style.display = ''; renderPanel(); resetScroll(); };
 $('#btnD').onclick = () => {
   const d = new Date();
   const pad = n => String(n).padStart(2,'0');
@@ -457,7 +687,7 @@ $('#btnD').onclick = () => {
   let lines = ['行为心理 · 查询记录', '导出时间：'+day+' '+pad(d.getHours())+':'+pad(d.getMinutes()), '共 '+log.length+' 次查询', ''];
   log.forEach((item, i) => {
     lines.push('────────────');
-    lines.push('【'+(i+1)+'】'+pad(item.t.getHours())+':'+pad(item.t.getMinutes())+'  '+item.q);
+    lines.push('【'+(i+1)+'】'+pad(item.t.getHours())+':'+pad(item.t.getMinutes())+'  '+(item.path ? item.path+'｜' : '')+item.q);
     if(!item.res.length) lines.push('  （未匹配到原理）');
     if(item.fallback && item.res.length) lines.push('  （不完全贴合：没有完全匹配的条目，以下为最接近的）');
     item.res.forEach(r => {
@@ -467,54 +697,99 @@ $('#btnD').onclick = () => {
       lines.push('· '+e.name+(r.low?'（相关度低）':'')+'（'+e.book+' · '+e.chapter+'）');
       lines.push('  原文：'+e.quote);
       lines.push('  事例：'+e.example);
-      lines.push('  动机：'+e.motive);
-      lines.push('  策略：'+e.strategy.map((s,k)=>(k+1)+') '+s).join(' '));
+      lines.push('  他为什么这样：'+e.motive);
+      lines.push('  做法：'+e.strategy.map((s,k)=>(k+1)+') '+s).join(' '));
     });
     lines.push('');
   });
-  const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = '行为心理-查询记录-'+day+'.txt';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  const text = lines.join('\n');
+  const name = '行为心理-查询记录-'+day+'.txt';
+  const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+  const directDownload = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+    toast('这台设备不支持选位置保存，文件已放到浏览器的下载处');
+  };
+  // 优先让系统分享面板接手：可以选「存储到「文件」」，自己挑文件夹
+  try{
+    const file = new File([text], name, {type:'text/plain'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], title:'行为心理 · 查询记录', text:name})
+        .catch(err => { if(!err || err.name !== 'AbortError') directDownload(); });
+      return;
+    }
+  }catch(e){}
+  directDownload();
 };
 ta.addEventListener('keydown', e => {
   if((e.metaKey||e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); doQuery(); }
 });
-buildPicker();
+/* 键盘弹出时给页面留出可滚动的余量：只在「布局高度没变、只是可视高度变矮」时才补，
+   像本机浏览器那种连布局高度一起变矮的，就交给它自己滚，不重复补空 */
+const kbSpace = document.getElementById('kbSpace');
+const vvBox = window.visualViewport;
+function syncKbSpace(){
+  if(!vvBox){ kbSpace.style.height = '0px'; return; }
+  const covered = Math.max(0, window.innerHeight - vvBox.height);
+  const typing = document.activeElement === ta;
+  kbSpace.style.height = (typing ? covered : 0) + 'px';
+}
+if(vvBox){
+  vvBox.addEventListener('resize', syncKbSpace);
+  vvBox.addEventListener('scroll', syncKbSpace);
+}
+window.addEventListener('resize', syncKbSpace);
+ta.addEventListener('focus', syncKbSpace);
+ta.addEventListener('blur', () => { kbSpace.style.height = '0px'; });
+syncKbSpace();
 ta.addEventListener('input', () => {
   ta.style.height = 'auto';
   ta.style.height = Math.min(ta.scrollHeight, window.innerHeight*0.3) + 'px';
 });
-
-/* ---------- 固定界面：跟住视觉视口，键盘弹出、缩放都不跳位 ---------- */
-const vv = window.visualViewport;
-const mainEl = document.querySelector('main');
-function resetScroll(){ if(mainEl) mainEl.scrollTop = 0; }
-function fitViewport(){
-  if(!vv) return;
-  const ae = document.activeElement;
-  const editing = !!ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT');
-  // 只在输入时跟键盘走；平时用 innerHeight，避免捏合放大时 visualViewport 变矮把整页压扁
-  if(editing){
-    document.body.style.height = Math.round(vv.height) + 'px';
-    document.body.style.top = Math.round(vv.offsetTop) + 'px';
-  }else{
-    document.body.style.height = window.innerHeight + 'px';
-    document.body.style.top = '0px';
-  }
-}
-if(vv){
-  vv.addEventListener('resize', fitViewport);
-  vv.addEventListener('scroll', fitViewport);
-}
-window.addEventListener('orientationchange', () => setTimeout(fitViewport, 260));
-window.addEventListener('resize', fitViewport);
+/* ---------- 页面用原生滚动：键盘弹出交给浏览器把输入框顶上来，不再自己算高度 ---------- */
+function resetScroll(){ window.scrollTo(0, 0); }
+function fitViewport(){}          // 旧调用保留空实现，键盘高度交给浏览器
+/* 手机浏览器双击放大的兜底：点按钮时不当作双击缩放 */
 document.addEventListener('dblclick', e => {
   if(e.target.closest('button')) e.preventDefault();
 }, {passive:false});
-fitViewport();
+/* 顶部小提示条 */
+let toastTimer = null;
+function toast(msg){
+  let el = document.getElementById('toast');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'toast';
+    el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:90;background:rgba(29,29,31,.92);color:#fff;font-size:13px;line-height:1.5;padding:9px 12px;border-radius:10px;text-align:center;pointer-events:none;transition:opacity .25s';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 3200);
+}
+/* ?dbg=1：左上角显示视口数字，用来查键盘弹出后的位移 */
+if(location.search.indexOf('dbg') >= 0){
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99;background:rgba(0,0,0,.8);color:#7CFC00;font:10px/1.35 ui-monospace,monospace;padding:3px 5px;border-radius:4px;white-space:pre;pointer-events:none';
+  document.body.appendChild(box);
+  const vvp = window.visualViewport;
+  const upd = () => {
+    const b = document.body.getBoundingClientRect();
+    box.textContent = 'ih ' + Math.round(window.innerHeight) +
+      '\nvv ' + Math.round(vvp ? vvp.height : 0) + ' off ' + Math.round(vvp ? vvp.offsetTop : 0) +
+      '\nsy ' + Math.round(window.scrollY) + ' bh ' + Math.round(b.height) + ' bt ' + Math.round(b.top);
+  };
+  if(vvp){ vvp.addEventListener('resize', upd); vvp.addEventListener('scroll', upd); }
+  window.addEventListener('scroll', upd);
+  setInterval(upd, 400);
+  upd();
+}
+
+renderPanel();
 </script>
 </body>
 </html>
