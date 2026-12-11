@@ -102,7 +102,7 @@
 <body>
 <header>
   <h1>行为心理 · 事例分析</h1>
-  <span class="ver">v1.6 · 2026-12-11</span>
+  <span class="ver">v1.7 · 2026-12-11</span>
 </header>
 
 <main id="out">
@@ -492,23 +492,36 @@ const DF = (() => {
   return df;
 })();
 function idf(g){ return Math.log(1 + KB.length / (DF[g] || 1)); }
+/* 弱命中：查询里任意连续两个字出现在关键词里（不要求整句被包含）。
+   常见虚词的两个字（怎么、什么、以后…）不算，否则「明天天气怎么样」会撞上「怎么算」这类词。 */
+const STOP_BI = new Set(['怎么','什么','么样','怎样','如何','以后','之前','一直','已经','没有','我们','你们','他们','自己','现在','可以','应该','时候','一个','这个','那个','就是','如果','因为','所以','但是','而且','还是','知道','觉得','为什','什么','不要','不能','不会','不是','的话','起来','出来','下来','一下','有点','比较']);
+function fragHit(k, qgs){
+  for(const g of qgs){
+    if(g.length !== 2 || STOP_BI.has(g)) continue;
+    if(k.indexOf(g) >= 0) return true;
+  }
+  return false;
+}
 function kwHits(e, q){
   const ql = (q || '').toLowerCase();
+  const qgs = grams(q);
   let strong = 0, weak = 0;
   for(const k of e.keywords){
     if(!k) continue;
     if(ql.includes(k)) strong++;
-    else if(ql.length >= 2 && k.length > ql.length && k.includes(ql)) weak++;
+    else if(!weak && fragHit(k, qgs)) weak = 1;   // 二值：片段命中只记 1 次
   }
   return {strong, weak};
 }
 function scoreEntry(e, q){
   const ql = q.toLowerCase();
+  const qgs = grams(q);
   let s = 0;
+  let weakHits = 0;
   for(const k of e.keywords){
     if(!k) continue;
     if(ql.includes(k)) s += 8;
-    else if(ql.length >= 2 && k.length > ql.length && k.includes(ql)) s += 3;
+    else if(fragHit(k, qgs)){ if(weakHits < 2){ s += 3; weakHits++; } }
     else if(k.length>=2 && ql.includes(k.slice(0,2))) s += 2;
   }
   if(ql.includes(e.name)) s += 25;
@@ -539,18 +552,20 @@ function rankEntry(e, q){
   for(const s in SYN){
     if(ql.includes(s) && e.name.indexOf(SYN[s]) === 0) syn = 1;
   }
-  return {e, k, syn, s: scoreEntry(e, q)};
+  return {e, strong: kh.strong, weak: kh.weak, k, syn, s: scoreEntry(e, q)};
 }
 function pickTop(q, n, pool){
   const scored = pool.map(e => rankEntry(e, q)).sort((a,b) => (b.k + b.syn*1.5) - (a.k + a.syn*1.5) || b.s - a.s);
   const best = scored[0];
   if(!best) return {list:[], fallback:false, low:new Set()};
-  const evid = x => x.k + x.syn;
+  const evid = x => x.strong + x.weak + x.syn;
   if(evid(best) >= 1){
     const picked = [best];
     for(const x of scored.slice(1)){
       if(picked.length >= n) break;
-      if(evid(x) >= 1 && x.s >= best.s * 0.5) picked.push(x);
+      // 第一条是整词命中时，后面的也必须有整词命中；只有第一条靠片段命中时才允许片段并列
+      const ok = best.strong > 0 ? x.strong > 0 : evid(x) >= 1;
+      if(ok && x.s >= best.s * 0.5) picked.push(x);
     }
     return {
       list: picked.map(x => x.e),
