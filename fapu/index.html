@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<title>法普 · 条文查询</title>
+<style>
+  :root{
+    --ink:#1d1d1f; --ink2:#4a4a52; --muted:#8a8a94; --line:#e3e0d8;
+    --bg:#f6f4ef; --card:#fff; --accent:#1f4e79; --accent2:#eaf1f8;
+    --quote:#f3f6fa; --ok:#1c7c46;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;display:flex;flex-direction:column;height:100dvh;height:100vh;
+    background:var(--bg);color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    overscroll-behavior:none;
+  }
+  header{
+    flex:0 0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background:rgba(246,244,239,.94);backdrop-filter:saturate(180%) blur(8px);
+    border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:8px;
+  }
+  header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.3px}
+  header .ver{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+  main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 20px}
+  .intro{color:var(--ink2);font-size:14.5px;line-height:1.7;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .intro b{color:var(--ink)}
+  .intro ul{margin:8px 0 0;padding-left:18px}
+  .intro li{margin:4px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 6px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .card h2{font-size:16.5px;margin:0 0 2px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+  .card h2 .no{color:var(--accent);font-weight:800;font-size:14px}
+  .card .src{font-size:12px;color:var(--muted);font-weight:400}
+  .card blockquote{margin:10px 0;padding:10px 12px;background:var(--quote);border-left:3px solid #9db8d2;border-radius:0 8px 8px 0;font-size:14.5px;color:#2c3e50;line-height:1.7}
+  .card blockquote .lb{display:block;font-size:11.5px;color:#9a8c73;letter-spacing:1px;margin-bottom:3px}
+  .row{margin:10px 0}
+  .row .k{font-size:12.5px;color:var(--accent);font-weight:700;letter-spacing:.5px;display:block;margin-bottom:2px}
+  .row p{margin:0;font-size:14.5px;color:var(--ink2);line-height:1.75}
+  .row ol{margin:2px 0 0;padding-left:20px}
+  .row li{font-size:14.5px;color:var(--ink2);line-height:1.7;margin:3px 0}
+  mark{background:#d8e8ff;color:inherit;border-radius:3px;padding:0 1px}
+  .empty{color:var(--muted);font-size:14.5px;padding:8px 2px}
+  .hint2{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+  .lowtag{font-size:11px;color:#a06b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:999px;padding:1px 7px;font-weight:500}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--ink2)}
+  footer{
+    flex:0 0 auto;background:rgba(246,244,239,.97);backdrop-filter:saturate(180%) blur(8px);
+    border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .bar{display:flex;gap:8px;margin-bottom:8px}
+  .bar button{
+    flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);
+    font-size:15px;font-weight:600;padding:11px 0;border-radius:11px;font-family:inherit;
+  }
+  .bar button:active{transform:scale(.98);background:#f0eee8}
+  .bar .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bar .primary:active{background:#183f63}
+  textarea{
+    width:100%;display:block;resize:none;border:1px solid var(--line);border-radius:12px;
+    background:#fff;color:var(--ink);font:16px/1.55 inherit;padding:11px 12px;
+    min-height:52px;max-height:30vh;overflow-y:auto;
+  }
+  textarea:focus{outline:none;border-color:#a9c3dc;box-shadow:0 0 0 3px #e3edf7}
+  .tip{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
+  @media (max-width:360px){
+    header h1{font-size:16px}
+    .bar button{font-size:14px;padding:10px 0}
+    .card blockquote{font-size:14px}
+  }
+  @media (min-width:700px){
+    main{max-width:760px;margin:0 auto;width:100%}
+    footer{position:sticky;bottom:0}
+    footer .bar,footer textarea{max-width:760px;margin-left:auto;margin-right:auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>法普 · 条文查询</h1>
+  <span class="ver">v1.0 · 2026-12-11</span>
+</header>
+
+<main id="out">
+  <div class="intro" id="intro">
+    <b>把事说清楚，我帮你找对应的法律条文。</b>
+    <ul>
+      <li>写清：什么事、什么时候、对方怎么做的</li>
+      <li>写清你要什么：退钱、要赔偿、还是想知道怎么维权</li>
+      <li>最后问一句：「法律怎么规定」「我该怎么办」</li>
+    </ul>
+    <p class="hint2">关键词越具体越好：借钱、定金、违约金、试用期、加班、辞退、遗嘱、高空抛物。查到的都是法条原文，具体案子还要看证据。</p>
+    <div class="chips">
+      <span class="chip">借钱不还拖了三年</span>
+      <span class="chip">交了两万定金对方反悔</span>
+      <span class="chip">上班半年没签合同</span>
+    </div>
+  </div>
+  <div id="results"></div>
+</main>
+
+<footer>
+  <div class="bar">
+    <button id="btnQ" class="primary">查询</button>
+    <button id="btnD">下载</button>
+    <button id="btnC">清屏</button>
+  </div>
+  <textarea id="q" rows="2" placeholder="写下你遇到的事……"></textarea>
+  <div class="tip">结果都留在记录里，按「下载」一次存下</div>
+</footer>
+
+<script>
+const KB = [
+{
+ id:"sushi", name:"诉讼时效三年", book:"中华人民共和国民法典", chapter:"第一百八十八条",
+ quote:"向人民法院请求保护民事权利的诉讼时效期间为三年。法律另有规定的，依照其规定。",
+ example:"借出去的钱拖了三年多才想起来要，对方一句「早过期了」就想赖掉。",
+ motive:"法律不保护躺在权利上睡觉的人。但时效会被打断：催要、对方承认、起诉或申请仲裁，都会让它重新起算。",
+ strategy:["每隔一两年用微信、短信或挂号信催一次，把记录留住。","对方还了一部分、或书面承认欠款，时效重新算。","拖得久的，先发一封书面催告再考虑起诉。"],
+ keywords:["时效","三年","过期","讨债","欠钱不还","催款","拖了很久","要不回来"]
+},
+{
+ id:"jiekuan", name:"民间借款什么时候成立", book:"中华人民共和国民法典", chapter:"第六百七十九条",
+ quote:"自然人之间的借款合同，自贷款人提供借款时成立。",
+ example:"微信转过去两万块，没打借条，对方后来不认账。",
+ motive:"私人之间借钱是「实践合同」，钱实际到手才算成立。转账记录、聊天记录就是证据。",
+ strategy:["转账时备注「借款」，别写「往来款」。","聊天里让对方确认金额和还款时间，截图保存。","尽量不用现金，现金要给收条。"],
+ keywords:["借钱","借条","转账","欠钱","不还","民间借贷","微信转账"]
+},
+{
+ id:"dingjin", name:"定金罚则", book:"中华人民共和国民法典", chapter:"第五百八十七条",
+ quote:"收受定金的一方不履行债务或者履行债务不符合约定，致使不能实现合同目的的，应当双倍返还定金。",
+ example:"买房、买车交了「定金」，你反悔钱不退；对方反悔要双倍赔你。",
+ motive:"定金是担保，不是预付款。写成「订金」，法律上就没有双倍返还的效力。",
+ strategy:["收据上必须写「定金」两个字。","定金不得超过合同总价的 20%，超了不产生定金效力（第586条）。","对方违约，直接主张双倍返还，别被「退你本金」打发。"],
+ keywords:["定金","订金","反悔","双倍","退钱","买房","买车","押金","不退"]
+},
+{
+ id:"weiyuejin", name:"违约金太高可以调", book:"中华人民共和国民法典", chapter:"第五百八十五条",
+ quote:"约定的违约金过分高于造成的损失的，人民法院或者仲裁机构可以根据当事人的请求予以适当减少。",
+ example:"合同里写「违约赔总价 30%」，实际损失只有几千块。",
+ motive:"违约金以补偿损失为主，过分高于损失，法院可以调低；低于损失也可以要求增加。",
+ strategy:["收到违约金主张，先算对方实际损失有多少。","被起诉时，明确书面提出「请求调减违约金」。","签约时别随手写高额违约金，反而可能被认定过分。"],
+ keywords:["违约金","违约","赔偿","太高","合同","赔多少"]
+},
+{
+ id:"geshi", name:"格式条款要提示", book:"中华人民共和国民法典", chapter:"第四百九十六条",
+ quote:"提供格式条款的一方未履行提示或者说明义务，致使对方没有注意或者理解与其有重大利害关系的条款的，对方可以主张该条款不成为合同的内容。",
+ example:"办卡、租房、装修合同里，藏着几行小字免责条款，签字时没人提。",
+ motive:"单方拟好、没商量过的条款，要显著提示并说明，否则可以不认。",
+ strategy:["签字前把每页拍下来，尤其小字部分。","对免责条款，要求对方书面说明并留记录。","事后可以主张「没有提示」，要求该条款不算数。"],
+ keywords:["霸王条款","格式条款","免责","小字","办卡","合同","不退不换"]
+},
+{
+ id:"bukekangli", name:"不可抗力", book:"中华人民共和国民法典", chapter:"第一百八十条",
+ quote:"因不可抗力不能履行民事义务的，不承担民事责任。",
+ example:"暴雨、疫情封控，货交不了、房交付不了。",
+ motive:"不可抗力要同时满足：不能预见、不能避免、不能克服。而且要及时通知对方。",
+ strategy:["一发生就书面通知对方，别等对方来催。","保留气象预警、封控通知、交通中断等证明。","只对真正被影响的部分免责，不能全免。"],
+ keywords:["不可抗力","疫情","暴雨","延期","交不了","封控","天灾"]
+},
+{
+ id:"jianyi", name:"见义勇为免责", book:"中华人民共和国民法典", chapter:"第一百八十四条",
+ quote:"因自愿实施紧急救助行为造成受助人损害的，救助人不承担民事责任。",
+ example:"路边做心肺复苏，按断了肋骨，被家属索赔。",
+ motive:"法律鼓励救人，只要不是故意或重大过失，不担责。",
+ strategy:["救人前喊旁人一起，或让身边人录像。","记住时间、地点、在场人，事后能作证。","被索赔时，直接引这一条。"],
+ keywords:["见义勇为","救人","急救","索赔","好心","扶老人"]
+},
+{
+ id:"gaokong", name:"高空抛物谁负责", book:"中华人民共和国民法典", chapter:"第一千二百五十四条",
+ quote:"禁止从建筑物中抛掷物品。",
+ example:"楼上掉下东西砸了车，查不出是哪一户。",
+ motive:"查不出具体的人，可能加害的住户先补偿，之后再向真凶追偿；物业没尽安全保障义务也要担责。",
+ strategy:["第一时间报警，调小区监控。","保留现场、损失照片和维修票据。","被要求分摊时，能证明当时不在家的要举证。"],
+ keywords:["高空抛物","坠物","砸车","砸人","楼上","掉东西"]
+},
+{
+ id:"chongwu", name:"宠物伤人", book:"中华人民共和国民法典", chapter:"第一千二百四十五条",
+ quote:"饲养的动物造成他人损害的，动物饲养人或者管理人应当承担侵权责任",
+ example:"遛狗没拴绳，狗扑人咬了一口。",
+ motive:"原则上不问主人有没有错，除非能证明是被咬的人故意挑逗。",
+ strategy:["被咬先去医院，留好疫苗和诊疗票据。","拍下狗、主人和现场，找目击者。","协商不成，凭票据起诉。"],
+ keywords:["狗","咬人","宠物","遛狗","猫","赔偿"]
+},
+{
+ id:"jingshen", name:"精神损害赔偿", book:"中华人民共和国民法典", chapter:"第一千一百八十三条",
+ quote:"侵害自然人人身权益造成严重精神损害的，被侵权人有权请求精神损害赔偿。",
+ example:"被人造谣、当众侮辱，或者亲人遗物被故意毁坏。",
+ motive:"要「严重」才支持，一般口角赔礼道歉就够了。",
+ strategy:["保存侮辱内容、传播范围、截图的原始记录。","起诉时单列精神损害请求，写明影响。","名誉侵权可以同时要求删除和道歉。"],
+ keywords:["精神损失","侮辱","造谣","名誉","赔偿","诽谤"]
+},
+{
+ id:"gerenxinxi", name:"个人信息不能乱收", book:"中华人民共和国民法典", chapter:"第一千零三十五条",
+ quote:"处理个人信息的，应当遵循合法、正当、必要原则，不得过度处理",
+ example:"点个餐要先关注公众号、授权手机号，还要人脸。",
+ motive:"收集要同意、要必要、要说明用途；不必要的信息可以拒绝。",
+ strategy:["非必要的授权直接拒绝，别图省事全点同意。","要求商家删除已收集的信息。","严重的向网信、市场监管部门投诉。"],
+ keywords:["个人信息","人脸","扫码","隐私","授权","手机号"]
+},
+{
+ id:"zulin", name:"买卖不破租赁", book:"中华人民共和国民法典", chapter:"第七百二十五条",
+ quote:"租赁物在承租人按照租赁合同占有期限内发生所有权变动的，不影响租赁合同的效力。",
+ example:"房东把房子卖了，新房东上门要求你一个月内搬走。",
+ motive:"租约跟着房子走，新房东要继续履行到租期结束。",
+ strategy:["保留租约、付款记录、交房凭证。","新房东要求搬离，出示合同，说明租期。","协商不成可以起诉要求继续履行。"],
+ keywords:["租房","房东","卖房","赶人","租约","搬家"]
+},
+{
+ id:"yizhu", name:"打印遗嘱怎么才有效", book:"中华人民共和国民法典", chapter:"第一千一百三十六条",
+ quote:"打印遗嘱应当有两个以上见证人在场见证。遗嘱人和见证人应当在遗嘱每一页签名，注明年、月、日。",
+ example:"老人在电脑上写好遗嘱打印出来，签了个字就收起来。",
+ motive:"形式不合法，遗嘱可能整份无效，最后按法定继承分。",
+ strategy:["每一页都要签名并写日期，不能只签最后一页。","找两个没有利害关系的见证人全程在场。","条件允许就全程录像，把过程录下来。"],
+ keywords:["遗嘱","继承","打印","见证人","遗产"]
+},
+{
+ id:"daiwei", name:"代位继承", book:"中华人民共和国民法典", chapter:"第一千一百二十八条",
+ quote:"被继承人的子女先于被继承人死亡的，由被继承人的子女的直系晚辈血亲代位继承。",
+ example:"父亲走得早，爷爷去世后，孙子能不能分爷爷的遗产。",
+ motive:"代位继承只发生在晚辈直系血亲，且只能继承父亲那一份。",
+ strategy:["准备亲属关系证明、死亡证明、户籍材料。","和其他继承人协商分割，协商不成起诉。","注意别错过继承纠纷的诉讼时效。"],
+ keywords:["继承","遗产","代位","孙子","去世","分家产"]
+},
+{
+ id:"lihun", name:"离婚冷静期", book:"中华人民共和国民法典", chapter:"第一千零七十七条",
+ quote:"自婚姻登记机关收到离婚登记申请之日起三十日内，任何一方不愿意离婚的，可以向婚姻登记机关撤回离婚登记申请。",
+ example:"协议离婚交了材料，对方过两周反悔不去领证。",
+ motive:"30 天冷静期，再加 30 天领证期，两个期限都过了才算离成。",
+ strategy:["算好两个 30 天，别错过领证时间。","对方反复拖延，可以直接起诉离婚。","有家暴、转移财产的，别等冷静期，尽快起诉并申请保全。"],
+ keywords:["离婚","冷静期","协议离婚","领证","撤回"]
+},
+{
+ id:"shiyongqi", name:"试用期最长六个月", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动法 第二十一条",
+ quote:"劳动合同可以约定试用期。试用期最长不得超过六个月。",
+ example:"公司说先试用一年，转正再说。",
+ motive:"试用期长短跟合同期限挂钩：三年以上合同才能约六个月，一年合同最多两个月。",
+ strategy:["看合同期限，对照试用期上限。","超过法定期限的部分，按正式工资补差。","试用期也要签合同、缴社保。"],
+ keywords:["试用期","转正","六个月","合同","试用"]
+},
+{
+ id:"erbeigongzi", name:"不签合同要付二倍工资", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第八十二条",
+ quote:"用人单位自用工之日起超过一个月不满一年未与劳动者订立书面劳动合同的，应当向劳动者每月支付二倍的工资。",
+ example:"上班半年，公司一直没签书面合同。",
+ motive:"用工一个月内必须签书面合同；不签，从第二个月起付二倍工资。",
+ strategy:["保留工资流水、工牌、考勤、工作群记录。","主张二倍工资差额，注意一年的仲裁时效。","先别急着补签，补签会把前面的空档抹掉。"],
+ keywords:["不签合同","二倍工资","劳动合同","入职","没签"]
+},
+{
+ id:"jingjibuchang", name:"经济补偿怎么算", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第四十七条",
+ quote:"经济补偿按劳动者在本单位工作的年限，每满一年支付一个月工资的标准向劳动者支付。",
+ example:"公司裁员，让你签一份「协商解除」协议。",
+ motive:"每满一年补一个月；六个月以上不满一年按一年算，不满六个月补半个月。",
+ strategy:["算清工龄和离职前十二个月平均工资。","协议里写明补偿金额、支付日期、社保停缴时间。","别签「自愿离职」，那会拿不到补偿。"],
+ keywords:["经济补偿","裁员","离职","赔偿","工龄","N+1","被裁","裁人","优化"]
+},
+{
+ id:"jiabanfei", name:"加班费标准", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动法 第四十四条",
+ quote:"安排劳动者延长工作时间的，支付不低于工资的百分之一百五十的工资报酬",
+ example:"天天加班到十点，工资条上从来没有加班费。",
+ motive:"平时加班 1.5 倍，休息日 2 倍，法定节假日 3 倍；休息日可以安排调休抵。",
+ strategy:["保留打卡记录、加班通知、工作群里的安排。","算清加班时长和基数，别只算基本工资。","离职后一年内申请劳动仲裁，主张两年内的加班费。"],
+ keywords:["加班费","加班","996","调休","工资","值班"]
+},
+{
+ id:"weifajiechu", name:"违法辞退", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第四十八条",
+ quote:"用人单位违反本法规定解除或者终止劳动合同，劳动者要求继续履行劳动合同的，用人单位应当继续履行",
+ example:"没有正当理由，突然通知你明天不用来了。",
+ motive:"违法解除，要么恢复劳动关系，要么按经济补偿标准的二倍赔（第87条）。",
+ strategy:["要书面解除通知，口头通知要录音。","别急着签「自愿离职」或空白协议。","一年内申请劳动仲裁，二选一：继续履行或二倍赔偿。"],
+ keywords:["辞退","开除","违法解除","赔偿金","2N","解除","辞了","把我辞","被辞","辞掉","让走人","不给补偿","没给补偿","炒鱿鱼"]
+},
+{
+ id:"jingye", name:"竞业限制", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动合同法 第二十四条",
+ quote:"竞业限制的人员限于用人单位的高级管理人员、高级技术人员和其他负有保密义务的人员。",
+ example:"普通岗位也被要求签竞业协议，跳槽就威胁起诉。",
+ motive:"只限三类人，而且单位要按月给补偿，不给补偿你可以主张不受约束。",
+ strategy:["先看自己是不是这三类人。","查有没有按月发竞业补偿，没发就书面催告。","离职时要求单位明确是否启动竞业。"],
+ keywords:["竞业","跳槽","保密","限制","竞业补偿","离职"]
+},
+{
+ id:"gudong", name:"股东查账权", book:"中华人民共和国公司法", chapter:"第三十三条",
+ quote:"股东有权查阅、复制公司章程、股东会会议记录、董事会会议决议、监事会会议决议和财务会计报告。",
+ example:"小股东怀疑账目有问题，公司不给看账本。",
+ motive:"查会计账簿要书面申请并说明目的；公司认为目的不正当可以拒绝，但要 15 日内书面答复。",
+ strategy:["书面申请，写清查什么、为什么查，留送达凭证。","被拒后 15 日内可以起诉，要求提供查阅。","同时申请查股东会决议、财务报告。"],
+ keywords:["股东","查账","知情权","分红","账本"]
+},
+{
+ id:"zhinajin", name:"欠税滞纳金", book:"中华人民共和国税法（税收征收管理法）", chapter:"第三十二条",
+ quote:"从滞纳税款之日起，按日加收滞纳税款5‱的滞纳金。",
+ example:"个体户忘了申报，拖了几个月，补税时多出一笔滞纳金。",
+ motive:"滞纳金按日万分之五算，拖得越久越多，且不封顶。",
+ strategy:["发现漏报尽快补缴，越早越少。","对滞纳金计算有异议，可以申请复议。","长期不缴，可能被强制执行、影响信用。"],
+ keywords:["滞纳金","欠税","补税","税务","申报","罚款"]
+},
+{
+ id:"qianxin", name:"拖欠工资", book:"中华人民共和国劳动法·劳动合同法", chapter:"劳动法 第五十条",
+ quote:"工资应当以货币形式按月支付给劳动者本人。不得克扣或者无故拖欠劳动者的工资。",
+ example:"公司说资金紧张，工资拖了两个月，还说下个月一起发。",
+ motive:"工资必须按月足额支付，拖欠就是违法，不需要公司「有困难」这个理由。",
+ strategy:["保留工资条、银行流水、催要的聊天记录。","先向劳动监察投诉，再申请劳动仲裁。","仲裁前可申请支付令，欠薪案件还可以主张经济补偿。"],
+ keywords:["拖欠工资","欠薪","不发工资","扣工资","工资","拖工资"]
+}
+];
+
+
+const $ = s => document.querySelector(s);
+const out = $('#results'), intro = $('#intro'), ta = $('#q');
+const KEY_SRC = ['book','chapter'];
+
+function strip(s){ return s.replace(/[\s，。！？、,.!?;；:："'“”‘’「」（）()【】—…·]/g,''); }
+function grams(s){
+  s = strip(s).toLowerCase();
+  const set = new Set();
+  for(let i=0;i<s.length-1;i++) set.add(s.slice(i,i+2));
+  return set;
+}
+const SYN = {"辞退":"违法辞退","开除":"违法辞退","解除":"违法辞退","加班":"加班费","试用":"试用期","押金":"定金","订金":"定金","借条":"民间借款","欠条":"民间借款","房租":"买卖不破租赁","租房":"买卖不破租赁","遗嘱":"打印遗嘱","遗产":"代位继承","离婚":"离婚冷静期","股东":"股东查账","欠税":"欠税","竞业":"竞业限制"};
+const DF = (() => {
+  const df = {};
+  for(const e of KB){
+    const set = new Set(grams(e.name + e.example + e.motive + e.strategy.join('') + e.chapter + e.quote));
+    for(const g of set) df[g] = (df[g] || 0) + 1;
+  }
+  return df;
+})();
+function idf(g){ return Math.log(1 + KB.length / (DF[g] || 1)); }
+function scoreEntry(e, q){
+  const ql = q.toLowerCase();
+  let s = 0;
+  for(const k of e.keywords){
+    if(ql.includes(k)) s += 8;
+    else if(k.length>=2 && ql.includes(k.slice(0,2))) s += 2;
+  }
+  if(ql.includes(e.name)) s += 25;
+  for(const k in SYN){
+    if(ql.includes(k) && e.name.indexOf(SYN[k]) === 0) s += 12;
+  }
+  const qg = grams(q);
+  const eb = grams(e.name + e.example + e.motive + e.strategy.join('') + e.chapter);
+  let ov = 0;
+  for(const g of qg) if(eb.has(g)) ov += idf(g);
+  s += ov * 2.0;
+  let ov2 = 0;
+  for(const g of grams(e.quote)) if(qg.has(g)) ov2 += idf(g);
+  s += ov2 * 0.7;
+  return s;
+}
+function overlap(a, b){ let n=0; for(const g of a) if(b.has(g)) n++; return n; }
+function rankEntry(e, q){
+  const ql = q.toLowerCase();
+  const k = e.keywords.filter(x => ql.includes(x)).length;
+  let syn = 0;
+  for(const s in SYN){
+    if(ql.includes(s) && e.name.indexOf(SYN[s]) === 0) syn = 1;
+  }
+  return {e, k, syn, s: scoreEntry(e, q)};
+}
+function pickTop(q, n=3){
+  const scored = KB.map(e => rankEntry(e, q)).sort((a,b) => (b.k + b.syn*1.5) - (a.k + a.syn*1.5) || b.s - a.s);
+  const best = scored[0];
+  const evid = x => x.k + x.syn;
+  if(evid(best) >= 1){
+    const picked = [best];
+    for(const x of scored.slice(1)){
+      if(picked.length >= n) break;
+      if(evid(x) >= 1 && x.s >= best.s * 0.5) picked.push(x);
+    }
+    return {
+      list: picked.map(x => x.e),
+      fallback: false,
+      low: new Set(picked.filter(x => x.s < best.s * 0.6).map(x => x.e.name))
+    };
+  }
+  // 没有任何关键词命中：只看文本重合，最多给两条，并标明不完全贴合
+  const near = scored.filter(x => x.s >= 12).slice(0, 2);
+  return {list: near.map(x => x.e), fallback: near.length > 0, low: new Set()};
+}
+function esc(s){ return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function mark(s, q){
+  const kws = KB.flatMap(e=>e.keywords).filter(k => q.includes(k)).sort((a,b)=>b.length-a.length);
+  let h = esc(s);
+  for(const k of kws.slice(0,12)){
+    if(!k) continue;
+    h = h.split(esc(k)).join('<mark>'+esc(k)+'</mark>');
+  }
+  return h;
+}
+function render(q, list, fallback, low){
+  low = low || new Set();
+  if(!list.length){
+    out.innerHTML = '<div class="empty">没有匹配到明确的条文。换个说法再试：写清「什么事、对方怎么做的、你想要什么」，或者点上面的示例。</div>';
+    return;
+  }
+  out.innerHTML = '';
+  if(fallback){
+    const tip = document.createElement('div');
+    tip.className = 'empty';
+    tip.style.background = '#fff';
+    tip.style.border = '1px solid var(--line)';
+    tip.style.borderRadius = '12px';
+    tip.style.padding = '10px 12px';
+    tip.style.marginBottom = '12px';
+    tip.textContent = '没有完全贴合的条文，先看最接近的两条；把「什么事、什么时候、要什么」写具体一点会更准。';
+    out.appendChild(tip);
+  }
+  list.forEach((e, i) => {
+    const el = document.createElement('article');
+    el.className = 'card';
+    el.innerHTML =
+      '<h2><span class="no">'+(i+1)+'</span>'+esc(e.name)+
+      '<span class="src">'+esc(e.book)+' · '+esc(e.chapter)+'</span>'+
+      (low.has(e.name) ? '<span class="lowtag">相关度低</span>' : '')+'</h2>'+
+      '<blockquote><span class="lb">条文原文</span>'+mark(e.quote, q)+'</blockquote>'+
+      '<div class="row"><span class="k">事例</span><p>'+mark(e.example, q)+'</p></div>'+
+      '<div class="row"><span class="k">关键点</span><p>'+mark(e.motive, q)+'</p></div>'+
+      '<div class="row"><span class="k">你可以怎么做</span><ol>'+e.strategy.map(x=>'<li>'+mark(x,q)+'</li>').join('')+'</ol></div>';
+    out.appendChild(el);
+  });
+  out.scrollTop = 0;
+  window.scrollTo(0,0);
+}
+const log = [];
+function doQuery(){
+  const q = ta.value.trim();
+  if(!q){ ta.focus(); return; }
+  const r = pickTop(q, 3);
+  intro.style.display = 'none';
+  render(q, r.list, r.fallback, r.low);
+  const list = r.list;
+  log.push({t:new Date(), q,
+            res:list.map(e=>({name:e.name, low:r.low.has(e.name)})),
+            fallback:r.fallback, ok:list.length>0});
+  const main = document.querySelector('main');
+  if(main) main.scrollTop = 0;
+}
+$('#btnQ').onclick = doQuery;
+$('#btnC').onclick = () => {
+  ta.value = ''; out.innerHTML = ''; intro.style.display = '';
+  ta.focus(); window.scrollTo(0,0);
+};
+$('#btnD').onclick = () => {
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const day = d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  let lines = ['法普 · 查询记录', '导出时间：'+day+' '+pad(d.getHours())+':'+pad(d.getMinutes()), '共 '+log.length+' 次查询', ''];
+  log.forEach((item, i) => {
+    lines.push('────────────');
+    lines.push('【'+(i+1)+'】'+pad(item.t.getHours())+':'+pad(item.t.getMinutes())+'  '+item.q);
+    if(!item.res.length) lines.push('  （未匹配到原理）');
+    if(item.fallback && item.res.length) lines.push('  （不完全贴合：没有完全匹配的条目，以下为最接近的）');
+    item.res.forEach(r => {
+      const e = KB.find(x=>x.name===r.name);
+      if(!e) return;
+      lines.push('');
+      lines.push('· '+e.name+(r.low?'（相关度低）':'')+'（'+e.book+' · '+e.chapter+'）');
+      lines.push('  原文：'+e.quote);
+      lines.push('  事例：'+e.example);
+      lines.push('  动机：'+e.motive);
+      lines.push('  策略：'+e.strategy.map((s,k)=>(k+1)+') '+s).join(' '));
+    });
+    lines.push('');
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '法普-查询记录-'+day+'.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+};
+ta.addEventListener('keydown', e => {
+  if((e.metaKey||e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); doQuery(); }
+});
+ta.addEventListener('input', () => {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, window.innerHeight*0.3) + 'px';
+});
+</script>
+</body>
+</html>
