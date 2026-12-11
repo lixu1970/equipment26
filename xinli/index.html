@@ -38,13 +38,20 @@
   .card blockquote{margin:10px 0;padding:10px 12px;background:var(--quote);border-left:3px solid #e0c9a6;border-radius:0 8px 8px 0;font-size:14.5px;color:#4b4132;line-height:1.7}
   .card blockquote .lb{display:block;font-size:11.5px;color:#9a8c73;letter-spacing:1px;margin-bottom:3px}
   .row{margin:10px 0}
-  .row .k{font-size:12.5px;color:var(--accent);font-weight:700;letter-spacing:.5px;display:block;margin-bottom:2px}
+  .row .lbl{font-size:12.5px;color:var(--accent);font-weight:700;letter-spacing:.5px;display:block;margin-bottom:2px}
   .row p{margin:0;font-size:14.5px;color:var(--ink2);line-height:1.75}
   .row ol{margin:2px 0 0;padding-left:20px}
   .row li{font-size:14.5px;color:var(--ink2);line-height:1.7;margin:3px 0}
   mark{background:#fff0b8;color:inherit;border-radius:3px;padding:0 1px}
   .empty{color:var(--muted);font-size:14.5px;padding:8px 2px}
   .hint2{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+  .pick{display:flex;flex-direction:column;gap:7px}
+  .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .gt{font-size:12px;color:var(--muted);min-width:52px}
+  .chip2{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13.5px;color:var(--ink2);font-family:inherit}
+  .chip2.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .selbar{display:none;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin:0 0 10px;flex-wrap:wrap}
+  .selbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 12px;font-size:13px;font-family:inherit}
   .lowtag{font-size:11px;color:#a06b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:999px;padding:1px 7px;font-weight:500}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--ink2)}
@@ -82,24 +89,15 @@
 <body>
 <header>
   <h1>行为心理 · 事例分析</h1>
-  <span class="ver">v1.3 · 2026-12-11</span>
+  <span class="ver">v1.4 · 2026-12-11</span>
 </header>
 
 <main id="out">
   <div class="intro" id="intro">
-    <b>把事说清楚，我帮你从书里找对应原理。</b>
-    <ul>
-      <li>写清：谁、在哪、说了什么、做了什么</li>
-      <li>写下你的感受：被冒犯、被裹挟、说不出哪里不对</li>
-      <li>最后问一句：「他为什么这样」「我该怎么办」</li>
-    </ul>
-    <p class="hint2">别问「他是什么人」——书里讲的是行为，不是给人下定论。关键词越具体越好：大声、躲着、送礼、领导、群里、拖延。</p>
-    <div class="chips">
-      <span class="chip">推销的人一直逼我当场定</span>
-      <span class="chip">群里一群人围攻一个人</span>
-      <span class="chip">在所有人面前大声讲工作电话</span>
-    </div>
+    <div class="pick" id="picker"></div>
+    <p class="hint2">点选关键词，可多选，选好按「查询」；没有合适的词，就在下面补一句。</p>
   </div>
+  <div class="selbar" id="selbar"><span id="seltext"></span><button id="editSel">改条件</button></div>
   <div id="results"></div>
 </main>
 
@@ -109,7 +107,7 @@
     <button id="btnD">下载</button>
     <button id="btnC">清屏</button>
   </div>
-  <textarea id="q" rows="2" placeholder="描述发生了什么……"></textarea>
+  <textarea id="q" rows="2" placeholder="补充一句（可不填）"></textarea>
   <div class="tip">查询结果都留在记录里，按「下载」一次存下</div>
 </footer>
 
@@ -312,6 +310,37 @@ function scoreEntry(e, q){
   s += ov2 * 0.7;
   return s;
 }
+const CHIPS = [{"g": "群体", "words": ["从众", "群体", "围攻", "网暴", "匿名", "开会", "大家一起", "不吭声"]}, {"g": "权威", "words": ["领导", "专家", "头衔", "谣言", "洗脑", "传销", "宣传", "相信"]}, {"g": "面子人情", "words": ["炫耀", "显摆", "给人看", "大声", "面子", "送礼", "人情", "承诺", "推销", "当场"]}, {"g": "偏见冲突", "words": ["偏见", "标签", "甩锅", "指责", "冤枉", "比较", "攀比"]}, {"g": "自己", "words": ["拖延", "无助", "放弃", "焦虑", "嫉妒", "误解"]}, {"g": "情绪", "words": ["情绪", "愤怒", "气氛", "带节奏", "吵架"]}];
+let sel = new Set();
+function buildPicker(){
+  const box = document.getElementById('picker');
+  box.innerHTML = '';
+  CHIPS.forEach(g => {
+    const row = document.createElement('div');
+    row.className = 'grp';
+    const lab = document.createElement('span');
+    lab.className = 'gt';
+    lab.textContent = g.g;
+    row.appendChild(lab);
+    g.words.forEach(w => {
+      const b = document.createElement('button');
+      b.className = 'chip2' + (sel.has(w) ? ' on' : '');
+      b.textContent = w;
+      b.onclick = () => {
+        if(sel.has(w)) sel.delete(w); else sel.add(w);
+        b.classList.toggle('on');
+      };
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  });
+}
+function matchChips(){
+  return KB.map(e => ({e, c: e.keywords.filter(k => sel.has(k)).length}))
+           .filter(x => x.c > 0)
+           .sort((a,b) => b.c - a.c || KB.indexOf(a.e) - KB.indexOf(b.e))
+           .slice(0, 3).map(x => x.e);
+}
 function overlap(a, b){ let n=0; for(const g of a) if(b.has(g)) n++; return n; }
 function rankEntry(e, q){
   const ql = q.toLowerCase();
@@ -378,9 +407,9 @@ function render(q, list, fallback, low){
       '<span class="src">'+esc(e.book)+' · '+esc(e.chapter)+'</span>'+
       (low.has(e.name) ? '<span class="lowtag">相关度低</span>' : '')+'</h2>'+
       '<blockquote><span class="lb">书中原文</span>'+mark(e.quote, q)+'</blockquote>'+
-      '<div class="row"><span class="k">事例</span><p>'+mark(e.example, q)+'</p></div>'+
-      '<div class="row"><span class="k">他为什么这样</span><p>'+mark(e.motive, q)+'</p></div>'+
-      '<div class="row"><span class="k">你可以怎么做</span><ol>'+e.strategy.map(x=>'<li>'+mark(x,q)+'</li>').join('')+'</ol></div>';
+      '<div class="row"><span class="lbl">事例</span><p>'+mark(e.example, q)+'</p></div>'+
+      '<div class="row"><span class="lbl">他为什么这样</span><p>'+mark(e.motive, q)+'</p></div>'+
+      '<div class="row"><span class="lbl">你可以怎么做</span><ol>'+e.strategy.map(x=>'<li>'+mark(x,q)+'</li>').join('')+'</ol></div>';
     out.appendChild(el);
   });
   out.scrollTop = 0;
@@ -388,23 +417,35 @@ function render(q, list, fallback, low){
 }
 const log = [];
 function doQuery(){
-  const q = ta.value.trim();
-  if(!q){ ta.focus(); return; }
-  const r = pickTop(q, 3);
+  const text = ta.value.trim();
+  let list = [], fallback = false, low = new Set(), label = '';
+  if(sel.size){
+    list = matchChips();
+    label = [...sel].join(' ');
+    if(!list.length){ render(label, [], false, low); return; }
+  } else if(text){
+    const r = pickTop(text, 3);
+    list = r.list; fallback = r.fallback; low = r.low; label = text;
+  } else {
+    out.innerHTML = '<div class="empty">先点上面的关键词（可多选），或者在下边写一句。</div>';
+    return;
+  }
   intro.style.display = 'none';
-  render(q, r.list, r.fallback, r.low);
-  const list = r.list;
-  log.push({t:new Date(), q,
-            res:list.map(e=>({name:e.name, low:r.low.has(e.name)})),
-            fallback:r.fallback, ok:list.length>0});
+  document.getElementById('selbar').style.display = sel.size ? 'flex' : 'none';
+  document.getElementById('seltext').textContent = '已选：' + [...sel].join(' · ');
+  render(label, list, fallback, low);
+  log.push({t:new Date(), q:label, res:list.map(e=>({name:e.name, low:low.has(e.name)})), fallback, ok:list.length>0});
   const main = document.querySelector('main');
   if(main) main.scrollTop = 0;
 }
 $('#btnQ').onclick = doQuery;
 $('#btnC').onclick = () => {
-  ta.value = ''; out.innerHTML = ''; intro.style.display = '';
-  ta.focus(); window.scrollTo(0,0);
+  ta.value = ''; sel.clear(); buildPicker();
+  out.innerHTML = ''; intro.style.display = '';
+  document.getElementById('selbar').style.display = 'none';
+  ta.focus();
 };
+$('#editSel').onclick = () => { intro.style.display = ''; window.scrollTo(0,0); };
 $('#btnD').onclick = () => {
   const d = new Date();
   const pad = n => String(n).padStart(2,'0');
@@ -437,6 +478,7 @@ $('#btnD').onclick = () => {
 ta.addEventListener('keydown', e => {
   if((e.metaKey||e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); doQuery(); }
 });
+buildPicker();
 ta.addEventListener('input', () => {
   ta.style.height = 'auto';
   ta.style.height = Math.min(ta.scrollHeight, window.innerHeight*0.3) + 'px';
