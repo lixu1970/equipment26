@@ -102,7 +102,7 @@
 <body>
 <header>
   <h1>法普 · 条文查询</h1>
-  <span class="ver">v1.9 · 2026-12-11</span>
+  <span class="ver">v1.10 · 2026-12-11</span>
 </header>
 
 <main id="out">
@@ -557,11 +557,23 @@ const DF = (() => {
   return df;
 })();
 function idf(g){ return Math.log(1 + KB.length / (DF[g] || 1)); }
+function kwHits(e, q){
+  const ql = (q || '').toLowerCase();
+  let strong = 0, weak = 0;
+  for(const k of e.keywords){
+    if(!k) continue;
+    if(ql.includes(k)) strong++;
+    else if(ql.length >= 2 && k.length > ql.length && k.includes(ql)) weak++;
+  }
+  return {strong, weak};
+}
 function scoreEntry(e, q){
   const ql = q.toLowerCase();
   let s = 0;
   for(const k of e.keywords){
+    if(!k) continue;
     if(ql.includes(k)) s += 8;
+    else if(ql.length >= 2 && k.length > ql.length && k.includes(ql)) s += 3;
     else if(k.length>=2 && ql.includes(k.slice(0,2))) s += 2;
   }
   if(ql.includes(e.name)) s += 25;
@@ -586,7 +598,8 @@ function poolEntries(){
 }
 function rankEntry(e, q){
   const ql = q.toLowerCase();
-  const k = e.keywords.filter(x => ql.includes(x)).length;
+  const kh = kwHits(e, q);
+  const k = kh.strong + kh.weak * 0.5;
   let syn = 0;
   for(const s in SYN){
     if(ql.includes(s) && e.name.indexOf(SYN[s]) === 0) syn = 1;
@@ -618,7 +631,8 @@ function rankChips(pool, text){
   const q = text || '';
   return pool.map(e => {
     const c = e.keywords.filter(k => sel.has(k)).length;
-    const kt = q ? e.keywords.filter(k => q.includes(k)).length : 0;
+    const kh = q ? kwHits(e, q) : {strong:0, weak:0};
+    const kt = kh.strong + kh.weak * 0.5;
     return {e, c, kt, s: q ? scoreEntry(e, q) : 0};
   })
   .filter(x => x.c > 0 || x.kt > 0)
