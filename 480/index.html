@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>设备核查转移操作系统</title>
+<style>
+:root{
+  --accent:#0b62d6;--accent-d:#0a52b5;--ink:#0d1117;--ink2:#4a5460;--line:#d8dee6;
+  --soft:#eef4fc;--warn:#b45309;
+  --pad:14px;--gap:10px;--btn-h:56px;--btn-fs:20px;--rad:14px;--fs-base:20px;
+  --shadow:0 2px 8px rgba(11,98,214,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);
+  font:var(--fs-base)/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  -webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;min-height:100%;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.screen{display:none;flex:1;flex-direction:column;padding:var(--pad);gap:var(--gap);min-height:0;overflow:hidden}
+.screen.on{display:flex}
+
+/* ---------- 按钮：一律蓝底白字 ---------- */
+.btn{height:var(--btn-h);border:2px solid var(--accent);border-radius:var(--rad);
+  background:var(--accent);color:#fff;font:inherit;font-size:var(--btn-fs);font-weight:700;
+  line-height:1;display:flex;align-items:center;justify-content:center;text-align:center;gap:6px;
+  padding:0 8px;cursor:pointer;box-shadow:var(--shadow);white-space:nowrap;
+  transition:background .15s,transform .08s}
+.btn:active{background:var(--accent-d);border-color:var(--accent-d);transform:scale(.98);box-shadow:none}
+.btn.primary,.btn.green,.btn.ghost{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[disabled]{opacity:.5}
+.back{width:42px;height:42px;flex:0 0 auto;border:2px solid var(--accent);border-radius:12px;
+  background:var(--accent);color:#fff;font-size:23px;line-height:1;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;box-shadow:var(--shadow)}
+.back:active{background:var(--accent-d);border-color:var(--accent-d)}
+.actions-row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);flex:0 0 auto}
+.actions-row .btn{height:calc(var(--btn-h) - 6px);font-size:clamp(14px,4.3vw,17px);padding:0 2px}
+
+/* ---------- 查询页 ---------- */
+#s1{justify-content:flex-start;padding-top:10px}
+#s1 .foot{margin-top:0}
+/* 首页「放桌面」提示（v2.38）：一行小字，不可点 */
+#s1 .homesave{margin:auto 0 0;font-size:12px;line-height:1.35;color:#7b8794;font-weight:600;
+  letter-spacing:.2px;text-align:center;white-space:nowrap}
+.h1{font-size:clamp(24px,8.4vw,30px);font-weight:800;letter-spacing:1px;margin:0;line-height:1.3;
+  text-align:center;color:#0b2545;white-space:nowrap}
+.hint{font-size:clamp(15px,4.4vw,18px);color:var(--ink2);margin:0;text-align:center}
+input[type=text]{display:block;width:calc(100% - 22px);margin:0 auto;height:clamp(50px,8.2vh,60px);
+  border:2px solid var(--line);border-radius:12px;padding:0 12px;
+  font-size:clamp(20px,6.2vw,26px);font-weight:700;letter-spacing:1px;color:var(--ink);
+  background:#fff;outline:none;-webkit-appearance:none;text-align:center}
+input[type=text]:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px rgba(11,98,214,.35)}
+/* 查询键和下面三项同宽：分组卡片内边距 10px + 边框 1px，这里补 11px 内缩，左边界一致 */
+.home-acts{display:grid;grid-template-columns:1fr;gap:var(--gap);padding:0 11px}
+.pickgroup{background:#f5f9ff;border:1px solid #dbe7f8;border-radius:var(--rad);padding:10px;
+  display:flex;flex-direction:column;gap:8px}
+.ghd{font-size:14px;font-weight:800;color:#3f5a7d;letter-spacing:.5px}
+.gacts{display:grid;grid-template-columns:1fr;gap:8px}
+.sacts{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;flex:0 0 auto}
+.ghd::before{content:'';display:inline-block;width:4px;height:14px;border-radius:2px;
+  background:var(--accent);margin-right:6px;vertical-align:-2px}
+.foot{font-size:12px;color:#7b8794;text-align:center;letter-spacing:.4px;font-weight:600}
+/* 首页汇总块（v2.33）：数字由内嵌数据现算，别写死 */
+.sumstat{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f5f9ff;border:1px solid #dbe7f8;
+  border-radius:12px;padding:8px 10px;flex:0 0 auto}
+.sst{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0}
+.sst b{font-size:22px;font-weight:800;color:var(--accent);line-height:1.15;white-space:nowrap;
+  letter-spacing:.2px;font-variant-numeric:tabular-nums;max-width:100%}
+.sst span{font-size:12px;color:#5b6b7f;font-weight:600;line-height:1.2;white-space:nowrap}
+.err{color:var(--warn);font-size:15px;font-weight:600;margin:0;text-align:center}
+.err:empty{display:none}
+
+/* ---------- 多结果 / 列表 ---------- */
+.pick,.locpick{display:flex;flex-direction:column;gap:var(--gap);overflow:auto;flex:1;min-height:0;padding:2px 0}
+.pick button,.locpick button{background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);
+  border-radius:12px;padding:11px 14px;font:inherit;color:var(--ink);cursor:pointer;
+  box-shadow:0 1px 3px rgba(13,17,23,.05)}
+.pick button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+.locpick button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+.pick button:active,.locpick button:active{background:#f2f6fd}
+.pick button b{font-size:18px;font-weight:800;line-height:1.3}
+.pick button span{font-size:15px;color:var(--ink2)}
+.locpick b{font-size:17px;font-weight:700;line-height:1.3;word-break:break-all}
+.locpick span{font-size:14px;color:var(--ink2);flex:0 0 auto;font-weight:600;white-space:nowrap}
+.locsearch{flex:0 0 auto}
+.locsearch input{width:min(100%,320px);margin:0 auto;text-align:left;height:46px;font-size:17px;font-weight:600}
+
+/* ---------- 详情 / 明细 ---------- */
+.top{display:flex;align-items:center;gap:var(--gap);flex:0 0 auto}
+.code{font-size:clamp(18px,5.4vw,23px);font-weight:800;letter-spacing:.4px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr;gap:8px;overflow:auto;-webkit-overflow-scrolling:touch;
+  padding:2px 0;flex:1;min-height:0;align-content:start}
+.f{background:#f7f9fc;border:1px solid #e6ecf4;border-radius:12px;padding:8px 12px}
+.f dt{font-size:15px;color:#3f4a57;margin:0 0 2px;font-weight:700}
+.f dd{margin:0;font-size:clamp(17px,5.2vw,21px);font-weight:700;line-height:1.35;word-break:break-word}
+.f.note{background:var(--soft);border-color:#cfe0f7}
+.f.note dd{font-weight:600;white-space:pre-wrap}
+.ver{text-align:center;color:#607089;font-size:14px;font-weight:600;padding:4px 0 2px;letter-spacing:.2px}
+.empty{color:var(--ink2);font-size:17px}
+
+/* ---------- 备注框 ---------- */
+.devnote{width:100%;margin-top:6px;border:2px solid var(--line);border-radius:12px;
+  padding:10px 12px;font:inherit;font-size:17px;line-height:1.45;color:var(--ink);background:#fff;
+  resize:vertical;min-height:78px;cursor:text;-webkit-user-select:text;user-select:text}
+.devnote:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,98,214,.16);outline:none}
+@keyframes eqpulse{0%{box-shadow:0 0 0 0 rgba(11,98,214,.55)}70%{box-shadow:0 0 0 14px rgba(11,98,214,0)}
+  100%{box-shadow:0 0 0 0 rgba(11,98,214,0)}}
+.devnote.pulse{border-color:var(--accent);border-width:3px;animation:eqpulse 1.2s ease-out 2}
+.devnote.editing{border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,98,214,.12)}
+.hintbar{margin:6px 0 0;padding:7px 10px;border-radius:10px;background:#fff6e5;border:1px solid #f0d3ae;
+  color:#8a5008;font-size:14px;font-weight:700;line-height:1.3}
+.hintbar[hidden]{display:none}
+.ckmsg{margin:6px 0 0;padding:7px 10px;border-radius:10px;background:#eaf6ec;border:1px solid #b8ddbe;
+  color:#1c6b28;font-size:14px;font-weight:700;line-height:1.3}
+.ckmsg.warn{background:#fff6e5;border-color:#f0d3ae;color:#8a5008}
+.ckmsg[hidden]{display:none}
+[hidden]{display:none!important}
+.detailpane{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:2px 0}
+.detailpane>.grid{overflow:visible;flex:0 0 auto;grid-template-columns:1fr}
+.detailpane .devnote{margin-top:6px;background:#fff}
+.dtnhint{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--ink2)}
+
+/* ---------- 场地设备列表 ---------- */
+#devTitle,#ckTitle{white-space:normal;line-height:1.25;font-size:18px}
+.devlist{display:flex;flex-direction:column;gap:var(--gap);overflow:auto;flex:1;min-height:0;padding:2px 0}
+.devrow{background:#f7f9fc;border:1px solid #e6ecf4;border-radius:12px;padding:9px 11px;flex:0 0 auto}
+.devtop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;cursor:pointer}
+.devno{font-size:13px;font-weight:800;color:var(--accent);min-width:20px}
+.devname{font-size:17px;font-weight:700;flex:1;min-width:0;word-break:break-word}
+.devspec{font-size:13px;color:var(--ink2)}
+
+/* ---------- 盘点录入 ---------- */
+
+.stockout{flex:1;min-height:0;overflow:auto;font-size:16px;line-height:1.5;color:var(--ink);
+  background:#f7f9fc;border:1px solid #e6ecf4;border-radius:12px;padding:10px 12px}
+.stockout b{color:var(--accent)}
+.stockout .miss{color:var(--warn);font-weight:700}
+.small-hint{font-size:14px;color:var(--ink2);margin:0;line-height:1.35;text-align:center}
+
+/* ---------- 逐台核查 ---------- */
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;
+  background:#e8f0fd;color:var(--accent);border:1px solid #c7dbfa;vertical-align:middle;white-space:nowrap}
+.tag.warn{background:#fdf1e3;color:var(--warn);border-color:#f0d3ae}
+.tag[data-act]{cursor:pointer}
+.pg{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.pgbar{flex:1;height:10px;border-radius:999px;background:#e7ecf3;overflow:hidden}
+.pgbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.pgtxt{font-size:15px;font-weight:800;color:#3f4a57;white-space:nowrap}
+.ckscroll{overflow:auto;flex:1;min-height:0;padding:2px 0;-webkit-overflow-scrolling:touch}
+/* ---------- 三选一：未盘亏 / 盘亏 / 其他（v2.34） ---------- */
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.trio .opt{height:40px;min-width:0;border:2px solid var(--line);border-radius:10px;background:#fff;
+  color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:0 2px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+.trio .opt:active{background:#f2f6fd}
+.trio .opt.on{background:#e8f0fd;border-color:var(--accent);color:var(--accent)}
+.trio .opt.on::before{content:'\2713';font-size:14px;font-weight:900}
+.othwrap{position:fixed;inset:0;z-index:70;background:rgba(8,16,28,.55);display:flex;
+  align-items:center;justify-content:center;padding:16px}
+.othbox{width:100%;max-width:260px;background:#fff;border-radius:14px;padding:12px;
+  box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.othtitle{font-size:15px;font-weight:800;color:var(--ink);margin:0 0 8px}
+.othbox textarea{display:block;width:100%;height:78px;max-height:120px;overflow:auto;border:2px solid var(--line);
+  border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;line-height:1.4;resize:none;color:var(--ink);
+  -webkit-user-select:text;user-select:text}
+.othbox textarea:focus{outline:none;border-color:var(--accent);box-shadow:inset 0 0 0 1px rgba(11,98,214,.3)}
+.othacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.othacts .btn{height:40px;font-size:16px;box-shadow:none}
+.dtbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.dtbar span{font-size:14px;font-weight:700;color:var(--ink2)}
+.dtbar .btn{height:36px;font-size:15px;padding:0 14px;box-shadow:none}
+.actions-row.three{grid-template-columns:repeat(3,1fr)}
+.actions-row.two{grid-template-columns:1fr 1fr}
+
+/* ---------- 其他不确定可备注：备注说明 + 照片记录 ---------- */
+.phgrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex:0 0 auto}
+.phgrid3 .btn{height:44px;font-size:clamp(14px,4.4vw,16px);padding:0 2px;white-space:nowrap}
+#phTxt{width:100%;height:92px;min-height:64px;border:2px solid var(--line);border-radius:12px;padding:9px 11px;
+  font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:#fff;resize:vertical;
+  -webkit-user-select:text;user-select:text;flex:0 0 auto}
+#phTxt:focus{border-color:var(--accent);outline:none;box-shadow:inset 0 0 0 1px rgba(11,98,214,.35)}
+.phfile{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;opacity:0;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;pointer-events:none}
+.phlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px 0}
+.phitem{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #e6ecf4;border-left:5px solid var(--accent);
+  border-radius:12px;background:#f7f9fc;cursor:pointer}
+.phthumb{width:54px;height:54px;border-radius:9px;object-fit:cover;flex:0 0 auto;background:#e7ecf3}
+.phmeta{flex:1;min-width:0}
+.phnote{font-size:14px;color:var(--ink);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phtime{font-size:12px;color:#7b8794;font-weight:600}
+.phwarn{flex:0 0 auto;margin:0;padding:5px 9px;border-radius:10px;background:#fff6e5;border:1px solid #f0d3ae;
+  color:#8a5008;font-size:12px;line-height:1.3;font-weight:600}
+/* 二次选择：底部弹出 */
+.phsheet{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+  background:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;
+  box-shadow:0 -6px 28px rgba(0,0,0,.35)}
+.phshtitle{font-size:14px;font-weight:800;color:#3f4a57;text-align:center;padding:2px 0 2px}
+.phsheet .btn{height:48px;font-size:17px}
+.phsheet .btn.cancel{background:#eef1f6;border-color:#eef1f6;color:#2d3a4b;box-shadow:none}
+/* 点开大图 */
+.phmodal{position:fixed;inset:0;z-index:60;background:rgba(8,16,28,.92);display:flex;flex-direction:column;
+  gap:8px;padding:10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+.phmodal img{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:10px;background:#000}
+.phmrow{display:flex;gap:8px}
+.phmrow select{flex:0 0 38%;height:40px;border-radius:10px;border:2px solid #2f4a70;background:#12233b;color:#fff;
+  font:inherit;font-size:15px;font-weight:700;padding:0 8px}
+.phmrow input{flex:1;min-width:0;height:40px;border-radius:10px;border:2px solid #2f4a70;background:#12233b;color:#fff;
+  font:inherit;font-size:15px;padding:0 10px}
+.phmodal textarea{height:56px;border-radius:10px;border:2px solid #2f4a70;background:#12233b;color:#fff;
+  font:inherit;font-size:15px;padding:8px 10px;resize:none}
+.phmacts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.phmacts .btn{height:44px;font-size:16px;box-shadow:none}
+/* ---------- 中等屏：挤一点 ---------- */
+@media (max-height:640px){
+  :root{--gap:9px;--pad:12px;--btn-h:52px;--fs-base:19px;--btn-fs:19px}
+}
+/* ---------- 横屏 ---------- */
+@media (orientation:landscape){
+  :root{--pad:10px;--gap:8px;--btn-h:44px;--btn-fs:17px;--fs-base:17px}
+  #s1 .hint{display:none}
+  .h1{font-size:22px;letter-spacing:2px}
+  .sumstat{grid-template-columns:repeat(4,1fr);gap:5px;padding:4px 6px}
+  .sst b{font-size:16px}
+  .sst span{font-size:10px}
+  .home-acts{grid-template-columns:1fr}
+  .gacts{grid-template-columns:1fr 1fr 1fr}
+  .grid{grid-template-columns:1fr 1fr}
+  .f.wide{grid-column:1 / -1}
+  .detailpane>.grid{grid-template-columns:1fr 1fr}
+  .ver{font-size:12px;padding:2px 0}
+  .back{width:38px;height:38px;font-size:20px}
+  .locsearch input{height:40px;font-size:16px}
+  .devnote{min-height:60px}
+  .phwarn{display:none}
+  #phTxt{height:56px;min-height:56px}
+}
+/* ---------- 横屏：核查页分两栏（左看卡片，右按按钮） ---------- */
+@media (orientation:landscape){
+  #sck.on{display:grid;grid-template-columns:1.08fr .92fr;
+    grid-template-rows:auto auto 1fr auto;column-gap:10px;row-gap:6px}
+  #sck .top{grid-column:1 / -1;grid-row:1}
+  #sck .pg{grid-column:1 / -1;grid-row:2}
+  #ckList{grid-column:1;grid-row:3;min-height:0}
+  #ckDetail{grid-column:1;grid-row:3;min-height:0}
+  #sck .actions-row{grid-column:2;grid-row:3;align-self:start}
+  #sck .ver{grid-column:1 / -1;grid-row:4}
+}
+/* ---------- 很矮的横屏：再压一层 ---------- */
+@media (orientation:landscape) and (max-height:430px){
+  :root{--pad:8px;--gap:6px;--btn-h:38px;--btn-fs:15px;--fs-base:16px}
+  .h1{font-size:20px}
+  .actions-row .btn{font-size:14px}
+  .pgbar{height:8px}
+  .pgtxt{font-size:13px}
+  .phgrid3 .btn{height:36px;font-size:15px}
+  #phTxt{height:46px;min-height:46px;font-size:15px}
+  .phitem{padding:5px 7px;gap:8px}
+  .phthumb{width:44px;height:44px}
+  .sumstat{padding:3px 5px;gap:4px}
+  .sst b{font-size:14px}
+  .sst span{font-size:9.5px}
+}
+/* ---------- 停用开关（v2.37）：先藏住整页，问过 status.json 再放行 ---------- */
+html.gate body{visibility:hidden}
+#lockScreen{position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;padding:26px;text-align:center;color:var(--ink);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;visibility:visible}
+#lockScreen h2{font-size:22px;font-weight:800;margin:0;color:#0b2545}
+#lockScreen p{font-size:14px;color:#4a5460;margin:0;max-width:280px;line-height:1.6;word-break:break-word}
+#lockScreen button{height:44px;min-width:120px;border-radius:12px;border:2px solid var(--accent);
+  background:var(--accent);color:#fff;font:inherit;font-size:16px;font-weight:700;padding:0 20px;cursor:pointer}
+.ownline{font-size:11px;color:#b45309;font-weight:700}
+</style>
+<script>
+/* 停用开关（v2.37）：整页先不可见 → 问 status.json → 放行 / 停用页。1.5 秒没答案就当未停用。 */
+(function(){
+  var OWNER_HASH='9ccb7b2ca7181ffedd0e6fdc840c1b32e7205831ecaf677756afeb6a00a9eb4b';
+  var LK='eq26.owner', root=document.documentElement;
+  root.className=(root.className?root.className+' ':'')+'gate';
+  function unlock(){root.classList.remove('gate')}
+  function isOwner(){try{return localStorage.getItem(LK)===OWNER_HASH}catch(e){return false}}
+  function setOwner(){try{localStorage.setItem(LK,OWNER_HASH)}catch(e){}}
+  function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2)}).join('')}
+  function sha(txt){
+    if(!(window.crypto&&window.crypto.subtle&&crypto.subtle.digest))return Promise.reject(new Error('no-subtle'));
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt)).then(hex);
+  }
+  function stripParam(){
+    try{
+      var u=new URL(location.href);u.searchParams.delete('owner');
+      var q=u.searchParams.toString();
+      history.replaceState(null,'',u.pathname+(q?'?'+q:'')+u.hash);
+    }catch(e){}
+  }
+  function whenBody(fn){if(document.body)return fn();document.addEventListener('DOMContentLoaded',fn)}
+  function lock(msg){
+    root.classList.add('gate');
+    whenBody(function(){
+      var d=document.getElementById('lockScreen');
+      if(!d){
+        d=document.createElement('div');d.id='lockScreen';
+        d.innerHTML='<h2>本系统已停用</h2><p id="lockMsg"></p><button type="button" id="lockClose">关闭</button>';
+        document.body.appendChild(d);
+        d.querySelector('#lockClose').addEventListener('click',function(){try{window.close()}catch(e){}});
+      }
+      d.querySelector('#lockMsg').textContent=msg||'如需恢复请联系管理员。';
+    });
+  }
+  function markOwnerLocked(){
+    whenBody(function(){
+      var f=document.getElementById('foot');
+      if(!f||f.textContent.indexOf('仅管理员可用')>=0)return;
+      f.insertAdjacentHTML('beforeend','<br><span class="ownline">已停用 · 仅管理员可用</span>');
+    });
+  }
+  function check(){
+    var q=null;
+    try{q=new URLSearchParams(location.search).get('owner')}catch(e){}
+    var pre=Promise.resolve();
+    if(q){
+      pre=sha(q).then(function(h){if(h===OWNER_HASH)setOwner()}).catch(function(){}).then(stripParam);
+    }
+    return pre.then(function(){
+      var ctl=null;
+      try{ctl=new AbortController()}catch(e){}
+      var opt={cache:'no-store'};
+      if(ctl)opt.signal=ctl.signal;
+      var req=fetch('status.json?_='+Date.now(),opt)
+        .then(function(r){if(!r.ok)throw new Error('http');return r.json()})
+        .catch(function(){return null});
+      /* 1.5 秒没答案就当未停用：用 race，连请求卡死（不响应 abort）也能放行 */
+      var hang=new Promise(function(res){setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}res(null)},1500)});
+      return Promise.race([req,hang]);
+    }).then(function(j){
+      if(!j)return unlock();                       /* 404 / 断网 / JSON 坏 → 当未停用 */
+      if(j.locked!==true)return unlock();          /* 没锁 → 正常 */
+      if(isOwner()){unlock();markOwnerLocked();return}  /* 自己人：照用，页脚加一行 */
+      lock(j.msg);
+    });
+  }
+  window.__eqGate={check:check,lock:lock,unlock:unlock,isOwner:isOwner,hash:OWNER_HASH};
+  check();
+  window.addEventListener('pageshow',function(e){if(e.persisted)check()});
+})();
+</script>
+</head>
+<body>
+
+<!-- 查询 -->
+<section class="screen on" id="s1">
+  <h1 class="h1" id="h1">设备核查转移操作系统</h1>
+  <input type="text" id="code" inputmode="text" autocomplete="off" autocorrect="off"
+         autocapitalize="characters" spellcheck="false" placeholder="初始编号">
+  <div class="err" id="err"></div>
+  <div class="home-acts">
+    <button class="btn" id="go">输入编号查询</button>
+  </div>
+  <div class="pickgroup">
+    <div class="gacts">
+      <button class="btn" id="locBtn">按专业筛选</button>
+      <button class="btn" id="labBtn">按实训室筛选</button>
+      <button class="btn" id="stockBtn">其他不确定可备注</button>
+    </div>
+  </div>
+  <div class="sumstat" id="sumStat">
+    <div class="sst"><b id="ssTotal">—</b><span>总台数</span></div>
+    <div class="sst"><b id="ssMoney">—</b><span>总金额</span></div>
+    <div class="sst"><b id="ssProf">—</b><span>专业</span></div>
+    <div class="sst"><b id="ssLab">—</b><span>实训室</span></div>
+  </div>
+  <p class="homesave" id="homeSave">想放桌面：用 Safari 打开 → 分享 → 添加到主屏幕</p>
+  <div class="foot" id="foot"></div>
+</section>
+
+<!-- 多结果 -->
+<section class="screen" id="spick">
+  <div class="top"><button class="back" id="backPick">‹</button><div class="code" id="pickTitle">找到多台，选一台</div></div>
+  <div class="pick" id="pickList"></div>
+  <div class="ver"></div>
+</section>
+
+<!-- 详情 -->
+<section class="screen" id="s2">
+  <div class="top">
+    <button class="back" id="back">‹</button>
+    <div class="code" id="dCode">—</div>
+  </div>
+  <div class="grid" id="fields"></div>
+  <div class="actions-row">
+    <button class="btn" id="edit">修改</button>
+    <button class="btn green" id="save">保存</button>
+    <button class="btn" id="dl">更新下载</button>
+    <button class="btn" id="back2">返回</button>
+  </div>
+  <div class="ver"></div>
+</section>
+
+<!-- 原存放地点列表 -->
+<section class="screen" id="sloc">
+  <div class="top">
+    <button class="back" id="backLoc">‹</button>
+    <div class="code" id="profTitle">按专业筛选</div>
+  </div>
+  <div class="locsearch"><input type="text" id="locq" placeholder="搜专业或关键字" autocomplete="off"></div>
+  <div class="locpick" id="locList"></div>
+  <div class="ver"></div>
+</section>
+
+<!-- 某场地的设备列表 -->
+<section class="screen" id="sdev">
+  <div class="top">
+    <button class="back" id="backDev">‹</button>
+    <div class="code" id="devTitle">—</div>
+  </div>
+  <div class="pg" id="devPg"><div class="pgbar"><i id="devPgFill"></i></div><div class="pgtxt" id="devPgTxt">0/0 已查</div></div>
+  <div class="hintbar" id="devHint" hidden>点下面的备注框输入</div>
+  <div class="devlist" id="devList"></div>
+  <div class="detailpane" id="devDetail" hidden></div>
+  <div class="actions-row three">
+    <button class="btn green" id="saveAll">保存</button>
+    <button class="btn" id="dlAll">更新下载</button>
+    <button class="btn" id="backAll">返回</button>
+  </div>
+  <div class="ver"></div>
+</section>
+
+<!-- 某专业下的场地 -->
+<section class="screen" id="sploc">
+  <div class="top">
+    <button class="back" id="backPloc">‹</button>
+    <div class="code" id="plocTitle">—</div>
+  </div>
+  <div class="locsearch"><input type="text" id="plocq" placeholder="搜场地" autocomplete="off"></div>
+  <div class="locpick" id="plocList"></div>
+  <div class="ver"></div>
+</section>
+
+<!-- 其他不确定可备注：备注说明 + 照片记录 -->
+<section class="screen" id="sphoto">
+  <div class="top">
+    <button class="back" id="backPhoto">‹</button>
+    <div class="code">其他不确定可备注</div>
+  </div>
+
+  <div class="phgrid3">
+    <button class="btn" id="phTxtFocus">备注说明录入</button>
+    <button class="btn" id="phTxtSave">保存导出</button>
+    <button class="btn" id="phTxtClear">清屏</button>
+  </div>
+  <textarea id="phTxt" placeholder="点这里输入备注说明"></textarea>
+
+  <div class="phgrid3">
+    <button class="btn" id="phAdd">拍照/相册</button>
+    <button class="btn" id="phPicSave">保存导出</button>
+    <button class="btn" id="phPicClear">清屏</button>
+  </div>
+
+  <div class="phlist" id="phList"></div>
+
+  <p class="phwarn">照片只存在本机浏览器，清缓存或长期不用可能被清掉，重要的请及时导出。</p>
+  <div class="ver"></div>
+
+  <input type="file" id="phCamIn" class="phfile" accept="image/*" capture="environment">
+  <input type="file" id="phPickIn" class="phfile" accept="image/*" multiple>
+</section>
+
+<!-- 按实验室/场地核查：分组列表 -->
+<section class="screen" id="slab">
+  <div class="top">
+    <button class="back" id="backLab">‹</button>
+    <div class="code">按实训室筛选</div>
+  </div>
+  <div class="locsearch"><input type="text" id="labq" placeholder="搜实训室或场地" autocomplete="off"></div>
+  <div class="locpick" id="labList"></div>
+  <div class="ver"></div>
+</section>
+
+<!-- 某实训室下的专业 -->
+<section class="screen" id="slprof">
+  <div class="top">
+    <button class="back" id="backLprof">‹</button>
+    <div class="code" id="lprofTitle">—</div>
+  </div>
+  <div class="locsearch"><input type="text" id="lprofq" placeholder="搜专业" autocomplete="off"></div>
+  <div class="locpick" id="lprofList"></div>
+  <div class="ver"></div>
+</section>
+
+<!-- 逐台核查 -->
+<section class="screen" id="sck">
+  <div class="top">
+    <button class="back" id="backCk">‹</button>
+    <div class="code" id="ckTitle">—</div>
+  </div>
+  <div class="pg"><div class="pgbar"><i id="pgFill"></i></div><div class="pgtxt" id="pgTxt">0/0 已查</div></div>
+  <div class="devlist" id="ckList"></div>
+  <div class="detailpane" id="ckDetail" hidden></div>
+  <div class="actions-row three">
+    <button class="btn green" id="saveCk">保存</button>
+    <button class="btn" id="dlCk">更新下载</button>
+    <button class="btn" id="backCk2">返回</button>
+  </div>
+  <div class="ver"></div>
+</section>
+
+<script>const DATA={"headers":["序号","资产编号","（未标注列）","资产名称","现存放位置20260123","品牌","规格型号","资产\n门类","资产分类代码","资产分类名称","折旧/摊销年限","购置资金分类","项目代码","项目名称","采购组织形式","取得方式","取得日期","录入日期","计量单位","数量","账面价值","资产用途","是否实训","资产状态","使用责任主体","使用/管理部门","使用人/管理人/部门","所属专业","是否共享共用","是否分级运维管理","原存放地点","发票号","采购合同编号","供应商","生产厂家","产品序列号","配置批准单位","初始编号","单据编号","资产单号","录入人","备注","后备注","盘盈/盘亏","变动项1","变动项2","变动项3"],"rows":[["1105","1142030002008009474","","空调","库房平10","","KFR-50","设备","","空调机","","","","","","","2003-12-31","","","1","4080","其他","否","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","沙929-31","","","","","","无盘亏","","待核实",""],["7480","TY2016000090","","电子白板","PLC电拖实训室男生宿舍楼2-101","","斯玛特SB685","设备","","电子白板","","","","","","","2016-01-11","","","1","29000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","D-35-1","","","","","","无盘亏","","",""],["2172","1142030002008017228","","平面磨床","办公楼北库区","","M7123A","设备","","金属切削机床","","","","","","","2008-11-26","","","1","15900","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","通071304-01","","","","","","无盘亏","","",""],["2955","1142030002011000674","","工具磨床","办公楼北库区","","MA6025","设备","","金属切削机床","","","","","","","2011-09-21","","","1","72318","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","071309-01","","","","","","无盘亏","","",""],["3997","TY2012000003","","HKJD数控加工中心综合实训系统","办公楼北库区","","HKJD-VM-600","设备","","控制设备","","","","","","","2012-02-20","","","1","213300","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","740-1445","","","","","","无盘亏","","",""],["3998","TY2012000004","","HKJD数加、数车实训系统配套电气控制柜","办公楼北库区","","HKJD-EC-100","设备","","控制设备","","","","","","","2012-02-20","","","1","20000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","740-1446","","","","","","无盘亏","","",""],["3999","TY2012000005","","HKJD数加、数车实训系统配套电气控制柜","办公楼北库区","","HKJD-EC-100","设备","","控制设备","","","","","","","2012-02-20","","","1","20000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","740-1447","","","","","","无盘亏","","",""],["4000","TY2012000006","","HKJD数加、数车实训系统配套电气控制柜","办公楼北库区","","HKJD-EC-100","设备","","控制设备","","","","","","","2012-02-20","","","1","20000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","740-1448","","","","","","无盘亏","","",""],["4001","TY2012000007","","HKJD数加、数车实训系统配套电气控制柜","办公楼北库区","","HKJD-EC-100","设备","","控制设备","","","","","","","2012-02-20","","","1","20000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","740-1449","","","","","","无盘亏","","",""],["4002","TY2012000008","","HKJD数加、数车实训系统配套电气控制柜","办公楼北库区","","HKJD-EC-100","设备","","控制设备","","","","","","","2012-02-20","","","1","20000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","740-1450","","","","","","无盘亏","","",""],["4003","TY2012000009","","HKJD数加、数车实训系统配套电气控制柜","办公楼北库区","","HKJD-EC-100","设备","","控制设备","","","","","","","2012-02-21","","","1","20000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","740-1451","","","","","","无盘亏","","",""],["4004","TY2012000010","","HKJD数加、数车实训系统配套电气控制柜","办公楼北库区","","HKJD-EC-100","设备","","控制设备","","","","","","","2012-02-21","","","1","20000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","740-1452","","","","","","无盘亏","","",""],["4005","TY2012000011","","HKJD数加、数车实训系统配套电气控制柜","办公楼北库区","","HKJD-EC-100","设备","","控制设备","","","","","","","2012-02-21","","","1","20000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","740-1453","","","","","","无盘亏","","",""],["5058","TY2014000098","","小型数控铣床","办公楼北库区","","XK7125","设备","","金属切削机床","","","","","","","2014-04-15","","","1","98000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","071259-100","","","","","","无盘亏","","",""],["Z209","1142030002008009904","","配套机床操作面板","办公楼北库区","","MASHIN-CB","设备","","教学仪器","","","","","","","2007-04-26","","","1","2000","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-647","","","","","","无盘亏","","",""],["Z509","1142030002009002218","","网络型数控车床维修技能考核实训装置","办公楼北库区","","THWL SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-905","","","","","","无盘亏","","",""],["Z510","1142030002009002219","","网络型数控车床维修技能考核实训装置","办公楼北库区","","THWL SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-906","","","","","","无盘亏","","",""],["Z511","1142030002009002220","","网络型数控车床维修技能考核实训装置","办公楼北库区","","THWL SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-907","","","","","","无盘亏","","",""],["Z512","1142030002009002221","","网络型数控车床维修技能考核实训装置","办公楼北库区","","THWL SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-908","","","","","","无盘亏","","",""],["Z513","1142030002009002222","","网络型数控车床维修技能考核实训装置","办公楼北库区","","THWL SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-909","","","","","","无盘亏","","",""],["Z514","1142030002009002223","","网络型数控车床维修技能考核实训装置","办公楼北库区","","THWL SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-910","","","","","","无盘亏","","",""],["Z515","1142030002009002224","","网络型数控车床维修技能考核实训装置","办公楼北库区","","THWL SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-911","","","","","","无盘亏","","",""],["Z516","1142030002009002225","","网络型数控车床维修技能考核实训装置","办公楼北库区","","THWL SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-912","","","","","","无盘亏","","",""],["Z517","1142030002009002226","","网络型数控铣床维修技能考核实训装置","办公楼北库区","","THWM SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-913","","","","","","无盘亏","","",""],["Z518","1142030002009002227","","网络型数控铣床维修技能考核实训装置","办公楼北库区","","THWM SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-914","","","","","","无盘亏","","",""],["Z519","1142030002009002228","","网络型数控铣床维修技能考核实训装置","办公楼北库区","","THWM SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-915","","","","","","无盘亏","","",""],["Z520","1142030002009002229","","网络型数控铣床维修技能考核实训装置","办公楼北库区","","THWM SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-916","","","","","","无盘亏","","",""],["Z521","1142030002009002230","","网络型数控铣床维修技能考核实训装置","办公楼北库区","","THWM SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-917","","","","","","无盘亏","","",""],["Z522","1142030002009002231","","网络型数控铣床维修技能考核实训装置","办公楼北库区","","THWM SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-918","","","","","","无盘亏","","",""],["Z523","1142030002009002232","","网络型数控铣床维修技能考核实训装置","办公楼北库区","","THWM SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-919","","","","","","无盘亏","","",""],["Z524","1142030002009002233","","网络型数控铣床维修技能考核实训装置","办公楼北库区","","THWM SKD-2型 SKF-2型","设备","","教学仪器","","","","","","","2009-12-14","","","1","249187.5","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-920","","","","","","无盘亏","","",""],["Z525","1142030002009002234","","数控车床维修智能实训设备","办公楼北库区","","THWLBC-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","96400","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-921","","","","","","无盘亏","","",""],["Z526","1142030002009002235","","数控车床维修智能实训设备","办公楼北库区","","THWLBC-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","96400","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-922","","","","","","无盘亏","","",""],["Z527","1142030002009002236","","数控铣床维修智能实训设备","办公楼北库区","","THWM BS-1型 BF-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","96400","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-923","","","","","","无盘亏","","",""],["Z528","1142030002009002237","","数控铣床维修智能实训设备","办公楼北库区","","THWM BS-1型 BF-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","96400","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-924","","","","","","无盘亏","","",""],["989","1142030002008009277","","法耐克数控系统(1套)","办公楼北库区","","OI-MATE-TC","设备","","其他生产辅助用电器","","","","","","","2007-04-26","","","1","73000","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-646","","","","","","无盘亏","","",""],["3996","TY2012000002","","HKJD数控车床综合实训系统","办公楼北库区","","HKJD-CAK-30","设备","","控制设备","","","","","","","2012-02-29","","","1","122600","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1444","","","","","","无盘亏","","",""],["4279","TY2012000633","","数控机床综合实训系统（车床）","办公楼北库区","","SLT-FSOI-TD-MT","设备","","其他金属加工设备","","","","","","","2012-05-02","","","1","166000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1381","","","","","","无盘亏","","",""],["4280","TY2012000634","","数控机床综合实训系统（加工中心）","办公楼北库区","","SLT-FSOI-MD-MT","设备","","其他金属加工设备","","","","","","","2012-05-02","","","1","308000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1382","","","","","","无盘亏","","",""],["4281","TY2012000635","","电气控制柜","办公楼北库区","","SLT-FSOI-M/T-P","设备","","控制设备","","","","","","","2012-05-02","","","1","28875","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1383","","","","","","无盘亏","","",""],["4282","TY2012000636","","电气控制柜","办公楼北库区","","SLT-FSOI-M/T-P","设备","","控制设备","","","","","","","2012-05-02","","","1","28875","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1384","","","","","","无盘亏","","",""],["4283","TY2012000637","","电气控制柜","办公楼北库区","","SLT-FSOI-M/T-P","设备","","控制设备","","","","","","","2012-05-02","","","1","28875","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1385","","","","","","无盘亏","","",""],["4284","TY2012000638","","电气控制柜","办公楼北库区","","SLT-FSOI-M/T-P","设备","","控制设备","","","","","","","2012-05-02","","","1","28875","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1386","","","","","","无盘亏","","",""],["4285","TY2012000639","","电气控制柜","办公楼北库区","","SLT-FSOI-M/T-P","设备","","控制设备","","","","","","","2012-05-02","","","1","28875","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1387","","","","","","无盘亏","","",""],["4286","TY2012000640","","电气控制柜","办公楼北库区","","SLT-FSOI-M/T-P","设备","","控制设备","","","","","","","2012-05-02","","","1","28875","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1388","","","","","","无盘亏","","",""],["4287","TY2012000641","","电气控制柜","办公楼北库区","","SLT-FSOI-M/T-P","设备","","控制设备","","","","","","","2012-05-02","","","1","28875","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1389","","","","","","无盘亏","","",""],["4288","TY2012000642","","电气控制柜","办公楼北库区","","SLT-FSOI-M/T-P","设备","","控制设备","","","","","","","2012-05-02","","","1","28875","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1390","","","","","","无盘亏","","",""],["4289","TY2012000643","","FANUC系统故障诊断实训台","办公楼北库区","","SLT-FSOI-MD","设备","","故障录波屏","","","","","","","2012-05-02","","","1","196000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1391","","","","","","无盘亏","","",""],["4290","TY2012000644","","FANUC系统故障诊断实训台","办公楼北库区","","SLT-FSOI-MD","设备","","故障录波屏","","","","","","","2012-05-02","","","1","196000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1392","","","","","","无盘亏","","",""],["4291","TY2012000645","","主轴功能系统故障诊断实训台","办公楼北库区","","SLT-FSOI-MD-SP-I(2)","设备","","故障录波屏","","","","","","","2012-05-02","","","1","189000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1393","","","","","","无盘亏","","",""],["4292","TY2012000646","","主轴功能系统故障诊断实训台","办公楼北库区","","SLT-FSOI-MD-SP-I(2)","设备","","故障录波屏","","","","","","","2012-05-02","","","1","189000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1394","","","","","","无盘亏","","",""],["4293","TY2012000647","","进给功能故障诊断实训台","办公楼北库区","","SLT-FSOI-MD/TD-FD-A/B","设备","","故障录波屏","","","","","","","2012-05-02","","","1","199000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1395","","","","","","无盘亏","","",""],["4294","TY2012000648","","进给功能故障诊断实训台","办公楼北库区","","SLT-FSOI-MD/TD-FD-A/B","设备","","故障录波屏","","","","","","","2012-05-02","","","1","199000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1396","","","","","","无盘亏","","",""],["4295","TY2012000649","","自动换刀功能诊断实训台","办公楼北库区","","SLT-FSOI-MD/TD-TT","设备","","故障录波屏","","","","","","","2012-05-02","","","1","189000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1397","","","","","","无盘亏","","",""],["4296","TY2012000650","","自动换刀功能诊断实训台","办公楼北库区","","SLT-FSOI-MD/TD-TT","设备","","故障录波屏","","","","","","","2012-05-02","","","1","189000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1398","","","","","","无盘亏","","",""],["4297","TY2012000651","","综合故障诊断台（车床实训机床）","办公楼北库区","","SLT-FSOI-TD-MT","设备","","故障录波屏","","","","","","","2012-05-02","","","1","166000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1399","","","","","","无盘亏","","",""],["4298","TY2012000652","","综合故障诊断台（加工中心实训机床）","办公楼北库区","","SLT-FSOI-TD-MT","设备","","故障录波屏","","","","","","","2012-05-02","","","1","308000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1400","","","","","","无盘亏","","",""],["4355","TY2012001686","","便携式数控车床维修教学机","办公楼北库区","","ST8023-10","设备","","故障录波屏","","","","","","","2012-11-28","","","1","110000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1458","","","","","","无盘亏","","",""],["4374","TY2012001713","","数控铣床及教学试验台","办公楼北库区","","XD30A","设备","","其他金属加工设备","","","","","","","2012-09-18","","","1","318000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","071259-92","","","","","","无盘亏","","",""],["4375","TY2012001715","","数控车床及教学试验台","办公楼北库区","","ZTXC15","设备","","其他金属加工设备","","","","","","","2012-09-18","","","1","262000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","071199-89","","","","","","无盘亏","","",""],["4376","TY2012001718","","数控铣床及加工中心维修演示实训台","办公楼北库区","","SM8281-10","设备","","故障录波屏","","","","","","","2012-11-28","","","1","220000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1454","","","","","","无盘亏","","",""],["4377","TY2012001719","","数控车床维修演示实训台","办公楼北库区","","ST8281-10","设备","","故障录波屏","","","","","","","2012-11-28","","","1","198000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1455","","","","","","无盘亏","","",""],["4378","TY2012001720","","数控铣床维修演示实训台","办公楼北库区","","SM8021-10","设备","","故障录波屏","","","","","","","2012-11-28","","","1","210000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1456","","","","","","无盘亏","","",""],["4379","TY2012001721","","数控车床维修演示实训台","办公楼北库区","","ST8021-10","设备","","故障录波屏","","","","","","","2012-11-28","","","1","176000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1457","","","","","","无盘亏","","",""],["4381","TY2012001723","","便携式数控车床维修教学机","办公楼北库区","","ST8023-10","设备","","故障录波屏","","","","","","","2012-11-28","","","1","110000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1459","","","","","","无盘亏","","",""],["4382","TY2012001724","","便携式数控铣床维修教学机","办公楼北库区","","SM8023-10","设备","","故障录波屏","","","","","","","2012-11-28","","","1","234000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1460","","","","","","无盘亏","","",""],["4383","TY2012001726","","数控铣床维修演示实训台（全驱动）","办公楼北库区","","SM8401-10","设备","","故障录波屏","","","","","","","2012-11-28","","","1","258000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1461","","","","","","无盘亏","","",""],["4389","TY2012001769","","主轴验棒","办公楼北库区","","BT40 7:24锥度","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1200","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1465","","","","","","无盘亏","","",""],["4390","TY2012001772","","大理石方尺","办公楼北库区","","500*500*60.0级","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1200","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1466","","","","","","无盘亏","","",""],["4391","TY2012001773","","大理石方尺","办公楼北库区","","500*500*60.0级","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1200","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1467","","","","","","无盘亏","","",""],["4392","TY2012001774","","大理石方尺","办公楼北库区","","500*500*60.0级","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1200","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1468","","","","","","无盘亏","","",""],["4393","TY2012001775","","大理石方尺","办公楼北库区","","500*500*60.0级","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1200","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1469","","","","","","无盘亏","","",""],["4394","TY2012001776","","大理石直角尺","办公楼北库区","","400*250*50mm,.0级","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1200","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1470","","","","","","无盘亏","","",""],["4395","TY2012001777","","大理石直角尺","办公楼北库区","","400*250*50mm,.0级","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1200","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1471","","","","","","无盘亏","","",""],["4396","TY2012001778","","大理石直角尺","办公楼北库区","","400*250*50mm,.0级","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1200","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1472","","","","","","无盘亏","","",""],["4397","TY2012001779","","大理石直角尺","办公楼北库区","","400*250*50mm,.0级","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1200","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1473","","","","","","无盘亏","","",""],["4406","TY2012001797","","三坐标测量机","办公楼北库区","","MiracleNc685","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","507000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1482","","","","","","无盘亏","","",""],["4407","TY2012001798","","铸铁方箱","办公楼北库区","","300*300mm,1级","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1100","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1483","","","","","","无盘亏","","",""],["4408","TY2012001799","","铸铁方箱","办公楼北库区","","300*300mm,1级","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1100","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1484","","","","","","无盘亏","","",""],["4409","TY2012001800","","铸铁方箱","办公楼北库区","","300*300mm,1级","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1100","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1485","","","","","","无盘亏","","",""],["4410","TY2012001801","","铸铁方箱","办公楼北库区","","300*300mm,1级","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1100","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1486","","","","","","无盘亏","","",""],["4411","TY2012001802","","台式机-服务器","办公楼北库区","","Dell powerEdgeT310","设备","","服务器","","","","","","","2012-11-28","","","1","13800","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","780-2572","","","","","","无盘亏","","",""],["4412","TY2012001803","","交换机","办公楼北库区","","TP-LINK TL-SG1024T","设备","","交换设备","","","","","","","2012-11-28","","","1","1400","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","782-399","","","","","","无盘亏","","",""],["4419","TY2012001810","","19寸机柜","办公楼北库区","","神州TS.6618","设备","","机柜","","","","","","","2012-11-28","","","1","2900","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","780-2579","","","","","","无盘亏","","",""],["1765","1142030002008016127","","HP打印机","办公室办公楼213","","常规","设备","","地址打印机","","","","","","","2008-05-21","","","1","7500","办公","否","待处置","","沙河校区","教务科","无","","","","","","","","","","TZ790-02","","","","","","无盘亏","","",""],["Z496","1142030002008017232","","PCL试验装置","北库区","","TVT90-HCL","设备","","教学仪器","","","","","","","2008-11-26","","","1","7350","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","通740-04","","","","","","无盘亏","","",""],["Z497","1142030002008017233","","PCL试验装置","北库区","","TVT90-HCL","设备","","教学仪器","","","","","","","2008-11-26","","","1","7350","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","通740-05","","","","","","无盘亏","","",""],["Z498","1142030002008017234","","PCL试验装置","北库区","","TVT90-HCL","设备","","教学仪器","","","","","","","2008-11-26","","","1","7350","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","通740-06","","","","","","无盘亏","","",""],["Z502","1142030002008017238","","PCL试验装置","北库区","","TVT90-HCL","设备","","教学仪器","","","","","","","2008-11-26","","","1","7350","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","通740-10","","","","","","无盘亏","","",""],["Z504","1142030002008017240","","PCL试验装置","北库区","","TVT90-HCL","设备","","教学仪器","","","","","","","2008-11-26","","","1","7350","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","通740-12","","","","","","无盘亏","","",""],["Z778","ZY2012000015","","电气装配实训装置","北库区","","SH-VD","设备","","教学仪器","","","","","","","2012-02-23","","","1","7420","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1433","","","","","","无盘亏","","",""],["Z779","ZY2012000016","","电气装配实训装置","北库区","","SH-VD","设备","","教学仪器","","","","","","","2012-02-23","","","1","7420","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1434","","","","","","无盘亏","","",""],["Z780","ZY2012000017","","电气装配实训装置","北库区","","SH-VD","设备","","教学仪器","","","","","","","2012-02-23","","","1","7420","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1435","","","","","","无盘亏","","",""],["Z781","ZY2012000018","","电气装配实训装置","北库区","","SH-VD","设备","","教学仪器","","","","","","","2012-02-23","","","1","7420","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1436","","","","","","无盘亏","","",""],["Z782","ZY2012000019","","电气装配实训装置","北库区","","SH-VD","设备","","教学仪器","","","","","","","2012-02-23","","","1","7420","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1437","","","","","","无盘亏","","",""],["Z783","ZY2012000020","","电气装配实训装置","北库区","","SH-VD","设备","","教学仪器","","","","","","","2012-02-23","","","1","7420","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1438","","","","","","无盘亏","","",""],["Z784","ZY2012000021","","电气装配实训装置","北库区","","SH-VD","设备","","教学仪器","","","","","","","2012-02-23","","","1","7420","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1439","","","","","","无盘亏","","",""],["Z785","ZY2012000022","","电气装配实训装置","北库区","","SH-VD","设备","","教学仪器","","","","","","","2012-02-23","","","1","7420","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1440","","","","","","无盘亏","","",""],["Z786","ZY2012000023","","电气装配实训装置","北库区","","SH-VD","设备","","教学仪器","","","","","","","2012-02-23","","","1","7420","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1441","","","","","","无盘亏","","",""],["Z787","ZY2012000024","","电气装配实训装置","北库区","","SH-VD","设备","","教学仪器","","","","","","","2012-02-23","","","1","7420","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1442","","","","","","无盘亏","","",""],["Z788","ZY2012000025","","电气装配实训装置","北库区","","SH-VD","设备","","教学仪器","","","","","","","2012-02-23","","","1","7420","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1443","","","","","","无盘亏","","",""],["3814","CL2013000011","","远程施教移动设备推车","轨道交通实训室二平2-2","","钢制","设备","","其他机械设备","","","","","","","2013-11-27","","","1","17600","教学","是","在用","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","203-13","","","","","","无盘亏","","",""],["3815","CL2013000012","","远程施教移动设备推车","轨道交通实训室二平2-2","","钢制","设备","","其他机械设备","","","","","","","2013-11-27","","","1","17600","教学","是","在用","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","203-14","","","","","","无盘亏","","",""],["7483","TY2016000093","","电子白板","轨道交通实训室二平2-2","","斯玛特SB685","设备","","电子白板","","","","","","","2016-01-11","","","1","29000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","D-35-4","","","","","","无盘亏","","",""],["4015","TY2012000021","","计算机","教室教学楼1-121","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2360","","","","","","无盘亏","","",""],["4033","TY2012000039","","功放","教室教学楼1-121","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-325","","","","","","无盘亏","","",""],["4051","TY2012000057","","投影机","教室教学楼1-121","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-215","","","","","","无盘亏","","",""],["4069","TY2012000075","","控制台","教室教学楼1-121","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-289","","","","","","无盘亏","","",""],["4087","TY2012000093","","中控","教室教学楼1-121","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-307","","","","","","无盘亏","","",""],["8737","TY2019001409","","触控一体机","教室教学楼1-121","","晶彩视讯C860","设备","","触控一体机","","","","","","","2019-09-17","","","1","46490","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA19-12-202-549","","","","","","无盘亏","","",""],["4016","TY2012000022","","计算机","教室教学楼1-122","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2361","","","","","","无盘亏","","",""],["4034","TY2012000040","","功放","教室教学楼1-122","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-326","","","","","","无盘亏","","",""],["4052","TY2012000058","","投影机","教室教学楼1-122","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-216","","","","","","无盘亏","","",""],["4070","TY2012000076","","控制台","教室教学楼1-122","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-290","","","","","","无盘亏","","",""],["4088","TY2012000094","","中控","教室教学楼1-122","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-308","","","","","","无盘亏","","",""],["8738","TY2019001410","","触控一体机","教室教学楼1-122","","晶彩视讯C860","设备","","触控一体机","","","","","","","2019-09-17","","","1","46490","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA19-12-202-550","","","","","","无盘亏","","",""],["4017","TY2012000023","","计算机","教室教学楼1-123","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2362","","","","","","无盘亏","","",""],["4035","TY2012000041","","功放","教室教学楼1-123","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-327","","","","","","无盘亏","","",""],["4053","TY2012000059","","投影机","教室教学楼1-123","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-217","","","","","","无盘亏","","",""],["4071","TY2012000077","","控制台","教室教学楼1-123","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-291","","","","","","无盘亏","","",""],["4089","TY2012000095","","中控","教室教学楼1-123","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-309","","","","","","无盘亏","","",""],["8739","TY2019001411","","触控一体机","教室教学楼1-123","","晶彩视讯C860","设备","","触控一体机","","","","","","","2019-09-17","","","1","46490","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA19-12-202-551","","","","","","无盘亏","","",""],["4018","TY2012000024","","计算机","教室教学楼1-131","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-23","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2363","","","","","","无盘亏","","",""],["4036","TY2012000042","","功放","教室教学楼1-131","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-328","","","","","","无盘亏","","",""],["4054","TY2012000060","","投影机","教室教学楼1-131","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-218","","","","","","无盘亏","","",""],["4072","TY2012000078","","控制台","教室教学楼1-131","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-292","","","","","","无盘亏","","",""],["4090","TY2012000096","","中控","教室教学楼1-131","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-310","","","","","","无盘亏","","",""],["8740","TY2019001412","","触控一体机","教室教学楼1-131","","晶彩视讯C860","设备","","触控一体机","","","","","","","2019-09-17","","","1","46490","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA19-12-202-552","","","","","","无盘亏","","",""],["4019","TY2012000025","","计算机","教室教学楼1-132","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2364","","","","","","无盘亏","","",""],["4037","TY2012000043","","功放","教室教学楼1-132","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-329","","","","","","无盘亏","","",""],["4055","TY2012000061","","投影机","教室教学楼1-132","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-219","","","","","","无盘亏","","",""],["4073","TY2012000079","","控制台","教室教学楼1-132","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-293","","","","","","无盘亏","","",""],["4091","TY2012000097","","中控","教室教学楼1-132","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-311","","","","","","无盘亏","","",""],["8741","TY2019001413","","触控一体机","教室教学楼1-132","","晶彩视讯C860","设备","","触控一体机","","","","","","","2019-09-17","","","1","46490","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA19-12-202-553","","","","","","无盘亏","","",""],["4020","TY2012000026","","计算机","教室教学楼1-133","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2365","","","","","","无盘亏","","",""],["4038","TY2012000044","","功放","教室教学楼1-133","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-330","","","","","","无盘亏","","",""],["4056","TY2012000062","","投影机","教室教学楼1-133","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-220","","","","","","无盘亏","","",""],["4074","TY2012000080","","控制台","教室教学楼1-133","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-294","","","","","","无盘亏","","",""],["4092","TY2012000098","","中控","教室教学楼1-133","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-312","","","","","","无盘亏","","",""],["8742","TY2019001414","","触控一体机","教室教学楼1-133","","晶彩视讯C860","设备","","触控一体机","","","","","","","2019-09-17","","","1","46490","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA19-12-202-554","","","","","","无盘亏","","",""],["4021","TY2012000027","","计算机","教室教学楼2-221","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2366","","","","","","无盘亏","","",""],["4039","TY2012000045","","功放","教室教学楼2-221","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-331","","","","","","无盘亏","","",""],["4057","TY2012000063","","投影机","教室教学楼2-221","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-221","","","","","","无盘亏","","",""],["4075","TY2012000081","","控制台","教室教学楼2-221","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-295","","","","","","无盘亏","","",""],["4093","TY2012000099","","中控","教室教学楼2-221","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-313","","","","","","无盘亏","","",""],["8743","TY2019001415","","触控一体机","教室教学楼2-221","","晶彩视讯C860","设备","","触控一体机","","","","","","","2019-09-17","","","1","46490","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA19-12-202-555","","","","","","无盘亏","","",""],["4022","TY2012000028","","计算机","教室教学楼2-222","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2367","","","","","","无盘亏","","",""],["4040","TY2012000046","","功放","教室教学楼2-222","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-23","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-332","","","","","","无盘亏","","",""],["4058","TY2012000064","","投影机","教室教学楼2-222","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-222","","","","","","无盘亏","","",""],["4076","TY2012000082","","控制台","教室教学楼2-222","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-296","","","","","","无盘亏","","",""],["4094","TY2012000100","","中控","教室教学楼2-222","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-314","","","","","","无盘亏","","",""],["8744","TY2019001416","","触控一体机","教室教学楼2-222","","晶彩视讯C860","设备","","触控一体机","","","","","","","2019-09-17","","","1","46490","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA19-12-202-556","","","","","","无盘亏","","",""],["4023","TY2012000029","","计算机","教室教学楼2-223","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2368","","","","","","无盘亏","","",""],["4041","TY2012000047","","功放","教室教学楼2-223","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-333","","","","","","无盘亏","","",""],["4059","TY2012000065","","投影机","教室教学楼2-223","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-223","","","","","","无盘亏","","",""],["4077","TY2012000083","","控制台","教室教学楼2-223","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-297","","","","","","无盘亏","","",""],["4095","TY2012000101","","中控","教室教学楼2-223","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-315","","","","","","无盘亏","","",""],["8745","TY2019001417","","触控一体机","教室教学楼2-223","","晶彩视讯C860","设备","","触控一体机","","","","","","","2019-09-17","","","1","46490","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA19-12-202-557","","","","","","无盘亏","","",""],["4024","TY2012000030","","计算机","教室教学楼2-231","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2369","","","","","","无盘亏","","",""],["4042","TY2012000048","","功放","教室教学楼2-231","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-334","","","","","","无盘亏","","",""],["4060","TY2012000066","","投影机","教室教学楼2-231","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-224","","","","","","无盘亏","","",""],["4078","TY2012000084","","控制台","教室教学楼2-231","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-298","","","","","","无盘亏","","",""],["4096","TY2012000102","","中控","教室教学楼2-231","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-316","","","","","","无盘亏","","",""],["8746","TY2019001418","","触控一体机","教室教学楼2-231","","晶彩视讯C860","设备","","触控一体机","","","","","","","2019-09-17","","","1","46490","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA19-12-202-558","","","","","","无盘亏","","",""],["4025","TY2012000031","","计算机","教室教学楼2-232","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2370","","","","","","无盘亏","","",""],["4043","TY2012000049","","功放","教室教学楼2-232","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-335","","","","","","无盘亏","","",""],["4061","TY2012000067","","投影机","教室教学楼2-232","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-225","","","","","","无盘亏","","",""],["4079","TY2012000085","","控制台","教室教学楼2-232","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-299","","","","","","无盘亏","","",""],["4097","TY2012000103","","中控","教室教学楼2-232","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-317","","","","","","无盘亏","","",""],["8747","TY2019001419","","触控一体机","教室教学楼2-232","","晶彩视讯C860","设备","","触控一体机","","","","","","","2019-09-17","","","1","46490","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA19-12-202-559","","","","","","无盘亏","","",""],["4026","TY2012000032","","计算机","教室教学楼2-233","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2371","","","","","","无盘亏","","",""],["4044","TY2012000050","","功放","教室教学楼2-233","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-336","","","","","","无盘亏","","",""],["4062","TY2012000068","","投影机","教室教学楼2-233","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-226","","","","","","无盘亏","","",""],["4080","TY2012000086","","控制台","教室教学楼2-233","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-300","","","","","","无盘亏","","",""],["4098","TY2012000104","","中控","教室教学楼2-233","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-318","","","","","","无盘亏","","",""],["8748","TY2019001420","","触控一体机","教室教学楼2-233","","晶彩视讯C860","设备","","触控一体机","","","","","","","2019-09-17","","","1","46490","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA19-12-202-560","","","","","","无盘亏","","",""],["5375","TY2016002285","","实物展台","教务打印室办公楼112","","大恒A7","设备","","其他机械设备","","","","","","","2016-09-21","","","1","2000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","796-502","","","","","","无盘亏","","",""],["5376","TY2016002286","","实物展台","教务打印室办公楼112","","大恒A7","设备","","其他机械设备","","","","","","","2016-09-21","","","1","2000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","796-503","","","","","","无盘亏","","",""],["944","1142030002008009188","","网络打印机","教务打印室办公楼112","","9050DN","设备","","地址打印机","","","","","","","2007-12-27","","","1","60000","办公","否","待处置","","沙河校区","教务科","无","","","","","","","","","","790-97","","","","","","无盘亏","","",""],["1710","1142030002008010845","","复印机","教务打印室办公楼112","","IR2230","设备","","复印机","","","","","","","2007-11-22","","","1","21500","其他","否","待处置","","沙河校区","教务科","无","","","","","","","","","","D12-7","","","","","","无盘亏","","",""],["9667","2510022024000454","","笔记本电脑","教务科办公楼107","联想","P15V","设备","","便携式计算机","","","","","","","2021-03-19","","","1","7950","办公","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSA24-02-201-003","","","","","","无盘亏","","",""],["9670","2510022024000457","","打印机","教务科办公楼107","惠普","M437N","设备","","A3黑白打印机","","","","","","","2021-03-19","","","1","3300","办公","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSA24-02-202-006","","","","","","无盘亏","","",""],["137","1142030002011000037","","计算机网络系统","教学楼3-321","","锐捷","无形资产","","其他计算机软件","","","","","","","2011-01-12","","","1","162456","教学","是","待处置","","沙河校区","教务科","数控加工","","","","","","","","","","780-2064","","","","","","无盘亏","","",""],["138","1142030002011000716","","计算机网络系统","教学楼3-321","","锐捷","无形资产","","其他计算机软件","","","","","","","2011-05-27","","","1","14021","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","780-2081","","","","","","无盘亏","","",""],["7184","TY2016002275","","空调—柜机","库房教学楼3-313","","格力KFR-120LW","设备","","空调机","","","","","","","2016-09-21","","","1","12900","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-313","","","","","","无盘亏","","",""],["7482","TY2016000092","","电子白板","库房教学楼3-313","","斯玛特SB685","设备","","电子白板","","","","","","","2016-01-11","","","1","29000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","D-35-3","","","","","","无盘亏","","",""],["2870","1142030002010000901","","数控回转库","库房平10","","SFSHK4325-14-305","设备","","带式输送机械","","","","","","","2010-10-25","","","1","151224","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","S3-43","","","","","","无盘亏","","",""],["2881","1142030002010002184","","车铣复合加工中心","库房平10","","HTM40150","设备","","金属切削机床","","","","","","","2010-11-01","","","1","2600000","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","071259-83","","","","","","无盘亏","","",""],["3812","CL2013000009","","远程施教移动设备推车","库房平10","","钢制","设备","","其他机械设备","","","","","","","2013-11-27","","","1","17600","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","203-11","","","","","","无盘亏","","",""],["3813","CL2013000010","","远程施教移动设备推车","库房平10","","钢制","设备","","其他机械设备","","","","","","","2013-11-27","","","1","17600","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","203-12","","","","","","无盘亏","","",""],["3994","TY2011001992","","空压机","库房平10","","0.6立方米","设备","","铸造设备","","","","","","","2012-12-18","","","1","6000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-35","","","","","","无盘亏","","",""],["4006","TY2012000012","","工具仪表柜","库房平10","","四门仪表柜","设备","","其他机械设备","","","","","","","2012-02-21","","","1","1500","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","S3-74","","","","","","无盘亏","","",""],["4008","TY2012000014","","工具仪表柜","库房平10","","四门仪表柜","设备","","其他机械设备","","","","","","","2012-02-21","","","1","1500","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","S3-76","","","","","","无盘亏","","",""],["2680","1142030002009001526","","手持式电动刮刀及刀片","库房平15","","EMM250Q","设备","","其他试验仪器及装置","","","","","","","2009-11-16","","","1","3425","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-898","","","","","","无盘亏","","盘亏",""],["2681","1142030002009001527","","手持式电动刮刀及刀片","库房平15","","EMM250Q","设备","","其他试验仪器及装置","","","","","","","2009-11-16","","","1","3425","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-899","","","","","","无盘亏","","盘亏",""],["2682","1142030002009001528","","电动直磨机及磨头","库房平15","","MCHE648-1","设备","","其他试验仪器及装置","","","","","","","2009-11-16","","","1","9800","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-900","","","","","","无盘亏","","盘亏",""],["2684","1142030002009001530","","电动直磨机及磨头","库房平15","","MCHE648-1","设备","","其他试验仪器及装置","","","","","","","2009-11-16","","","1","9800","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-902","","","","","","无盘亏","","盘亏",""],["2686","1142030002009001532","","电动直磨机及磨头","库房平15","","MCHE648-1","设备","","其他试验仪器及装置","","","","","","","2009-11-16","","","1","9800","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-904","","","","","","无盘亏","","盘亏",""],["4926","TY2013002622","","宝利通互动设备","库房平10","","宝利通UCBOARD","设备","","其他网络设备","","","","","","","2013-11-27","","","1","14800","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","780-2757","","","","","","无盘亏","","",""],["4927","TY2013002623","","宝利通互动设备","库房平10","","宝利通UCBOARD","设备","","其他网络设备","","","","","","","2013-11-27","","","1","14800","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","780-2758","","","","","","无盘亏","","",""],["4928","TY2013002624","","宝利通互动设备","库房平10","","宝利通UCBOARD","设备","","其他网络设备","","","","","","","2013-11-27","","","1","14800","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","780-2759","","","","","","无盘亏","","",""],["2120","1142030002008016891","","卧式普通车床","库房平10","","CA6140A/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","44400","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","016-63","","","","","","无盘亏","","",""],["2121","1142030002008016892","","卧式普通车床","库房平10","","CA6140A/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","44400","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","016-64","","","","","","无盘亏","","",""],["2122","1142030002008016893","","卧式普通车床","库房平10","","CA6140A/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","44400","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","016-65","","","","","","无盘亏","","",""],["2123","1142030002008016894","","卧式普通车床","库房平10","","CA6140A/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","44400","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","016-66","","","","","","无盘亏","","",""],["2124","1142030002008016895","","卧式普通车床","库房平10","","CA6140A/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","44400","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","016-67","","","","","","无盘亏","","",""],["2125","1142030002008016896","","卧式普通车床","库房平10","","CA6140A/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","44400","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","016-68","","","","","","无盘亏","","",""],["2126","1142030002008016897","","卧式普通车床","库房平10","","CA6140A/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","44400","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","016-69","","","","","","无盘亏","","",""],["2127","1142030002008016898","","卧式普通车床","库房平10","","CA6140A/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","44400","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","016-70","","","","","","无盘亏","","",""],["2128","1142030002008016899","","卧式普通车床","库房平10","","CA6140A/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","44400","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","016-71","","","","","","无盘亏","","",""],["2168","1142030002008017224","","车床","库房平10","","CA6140A","设备","","金属切削机床","","","","","","","2008-11-26","","","1","38000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","通016-08","","","","","","无盘亏","","",""],["2169","1142030002008017225","","车床","库房平10","","CA6140A","设备","","金属切削机床","","","","","","","2008-11-26","","","1","38000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","通016-09","","","","","","无盘亏","","",""],["2170","1142030002008017226","","车床","库房平10","","CA6140A","设备","","金属切削机床","","","","","","","2008-11-26","","","1","38000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","通016-10","","","","","","无盘亏","","",""],["2558","1142030002009000776","","翻斗车","库房平10","","","设备","","车辆附属设施及零部件","","","","","","","2006-09-25","","","1","1200","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","车5","","","","","","无盘亏","","",""],["2565","1142030002009000783","","翻斗车","库房平10","","","设备","","车辆附属设施及零部件","","","","","","","2006-09-25","","","1","1200","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","车4","","","","","","无盘亏","","",""],["2566","1142030002009000784","","翻斗车","库房平10","","","设备","","车辆附属设施及零部件","","","","","","","2006-09-25","","","1","1200","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","车3","","","","","","无盘亏","","",""],["2567","1142030002009000785","","翻斗车","库房平10","","","设备","","车辆附属设施及零部件","","","","","","","2006-09-25","","","1","1200","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","车6","","","","","","无盘亏","","",""],["2568","1142030002009000786","","翻斗车","库房平10","","","设备","","车辆附属设施及零部件","","","","","","","2006-09-25","","","1","1200","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","车1","","","","","","无盘亏","","",""],["2569","1142030002009000787","","翻斗车","库房平10","","","设备","","车辆附属设施及零部件","","","","","","","2006-09-25","","","1","1200","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","车2","","","","","","无盘亏","","",""],["Z494","1142030002008017230","","PCL试验装置","库房平10","","TVT90-HCL","设备","","教学仪器","","","","","","","2008-11-26","","","1","7350","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","通740-02","","","","","","无盘亏","","",""],["Z495","1142030002008017231","","PCL试验装置","库房平10","","TVT90-HCL","设备","","教学仪器","","","","","","","2008-11-26","","","1","7350","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","通740-03","","","","","","无盘亏","","",""],["Z499","1142030002008017235","","PCL试验装置","库房平10","","TVT90-HC2","设备","","教学仪器","","","","","","","2008-11-26","","","1","9250","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","通740-07","","","","","","无盘亏","","",""],["Z500","1142030002008017236","","PCL试验装置","库房平10","","TVT90-HCL","设备","","教学仪器","","","","","","","2008-11-26","","","1","7350","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","通740-08","","","","","","无盘亏","","",""],["Z501","1142030002008017237","","PCL试验装置","库房平10","","TVT90-HCL","设备","","教学仪器","","","","","","","2008-11-26","","","1","7350","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","通740-09","","","","","","无盘亏","","",""],["Z503","1142030002008017239","","PCL试验装置","库房平10","","TVT90-HCL","设备","","教学仪器","","","","","","","2008-11-26","","","1","7350","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","通740-11","","","","","","无盘亏","","",""],["1270","1142030002008010034","","天车","库房平10","","2吨","设备","","其他起重设备","","","","","","","2001-09-30","","","1","30000","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","沙210-01","","","","","","无盘亏","","",""],["1715","1142030002008010850","","带锯床","库房平10","","GB4025A","设备","","金属切削机床","","","","","","","2006-09-05","","","1","19200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","沙071601-02","","","","","","无盘亏","","",""],["4007","TY2012000013","","工具仪表柜","库房平10","","四门仪表柜","设备","","其他机械设备","","","","","","","2012-02-29","","","1","1500","教学","否","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","S3-75","","","","","","无盘亏","","",""],["Z791","ZY2013000009","","台球桌及配件","库房平10","","星牌SW118-9A","设备","","球类设备","","","","","","","2013-09-23","","","1","14800","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","371-05","","","","","","无盘亏","","",""],["Z792","ZY2013000010","","台球桌及配件","库房平10","","星牌SW118-9A","设备","","球类设备","","","","","","","2013-09-23","","","1","14800","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","371-06","","","","","","无盘亏","","",""],["4384","TY2012001728","","西门子调试接口","办公楼北库区","","STEP-7","设备","","其他生产辅助用电器","","","","","","","2012-11-28","","","1","26000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1462","","","","","","无盘亏","","盘亏",""],["4385","TY2012001729","","西门子调试接口","办公楼北库区","","STEP-7","设备","","其他生产辅助用电器","","","","","","","2012-11-28","","","1","26000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1463","","","","","","无盘亏","","盘亏",""],["Z795","ZY2013000013","","乒乓球发球机","库房平10","","乐古高手2040#","设备","","球类设备","","","","","","","2013-09-23","","","1","4650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","371-01","","","","","","无盘亏","","",""],["Z796","ZY2013000014","","联合训练器","库房平10","","奇胜3028c","设备","","体育运动辅助设备","","","","","","","2013-09-23","","","1","5800","教学","否","待处置","","沙河校区","教务科","无","","","","","","","","","","371-02","","","","","","无盘亏","","",""],["4388","TY2012001768","","主轴验棒","办公楼北库区","","BT40 7:24锥度","设备","","其他仪器仪表","","","","","","","2012-11-28","","","1","1200","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1464","","","","","","无盘亏","","盘亏",""],["Z797","ZY2013000015","","多功能健身器","库房平10","","奇胜3022","设备","","健身设备","","","","","","","2013-09-23","","","1","9500","教学","否","待处置","","沙河校区","教务科","无","","","","","","","","","","371-03","","","","","","无盘亏","","",""],["Z1221","ZY2020000005","","简易排球架","库房平10","","冠之路","设备","","球类设备","","","","","","","2020-09-22","","","1","5300","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA20-12-371-005","","","","","","无盘亏","","",""],["2484","1142030002008018148","","投影仪","库房平10","","常规","设备","","A4一体机","","","","","","","2008-11-26","","","1","7900","教学","否","待处置","","沙河校区","教务科","无","","","","","","","","","","通570-02","","","","","","无盘亏","","",""],["1553","1142030002008010557","","普通卧式铣床","库房平12","","XA6132","设备","","金属切削机床","","","","","","","2008-01-24","","","1","105890","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","071244-14","","","","","","无盘亏","","",""],["2605","1142030002009001034","","立式加工中心","库房平12","","BV75四车由三联动","设备","","金属切削机床","","","","","","","2009-10-29","","","1","422000","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","071259-68","","","","","","无盘亏","","",""],["2717","1142030002009001996","","经济型数控车床","库房平12","","CAK508DI","设备","","金属切削机床","","","","","","","2009-12-03","","","1","161000","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","071199-71","","","","","","无盘亏","","",""],["4526","TY2013000674","","冷却液处理机","库房平12","","150型","设备","","其他机械设备","","","","","","","2013-05-28","","","1","44000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","21099-17","","","","","","无盘亏","","",""],["1247","1142030002008009991","","数控车床","库房平12","","CKA6150","设备","","金属切削机床","","","","","","","2005-06-20","","","1","123000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-27","","","","","","无盘亏","","",""],["1274","1142030002008010042","","数控车床","库房平12","","CKA6150","设备","","金属切削机床","","","","","","","2005-06-20","","","1","123000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-23","","","","","","无盘亏","","",""],["1343","1142030002008010179","","数控车床","库房平12","","CKA6150","设备","","金属切削机床","","","","","","","2004-10-10","","","1","136750","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-08","","","","","","无盘亏","","",""],["1447","1142030002008010387","","数控车床","库房平12","","CKA6150","设备","","金属切削机床","","","","","","","2005-06-20","","","1","123000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-21","","","","","","无盘亏","","",""],["1450","1142030002008010391","","数控车床","库房平12","","QT200/500U","设备","","金属切削机床","","","","","","","2003-12-23","","","1","580000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-06","","","","","","无盘亏","","",""],["1460","1142030002008010411","","数控车床","库房平12","","CKA6150","设备","","金属切削机床","","","","","","","2004-07-01","","","1","130000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-11","","","","","","无盘亏","","",""],["1463","1142030002008010415","","数控车床","库房平12","","CKA6150","设备","","金属切削机床","","","","","","","2005-06-20","","","1","138000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-28","","","","","","无盘亏","","",""],["1466","1142030002008010421","","数控车床","库房平12","","CKA6150","设备","","金属切削机床","","","","","","","2005-06-20","","","1","123000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-25","","","","","","无盘亏","","",""],["1477","1142030002008010443","","数控车床","库房平12","","CKA6150","设备","","金属切削机床","","","","","","","2005-06-20","","","1","123000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-22","","","","","","无盘亏","","",""],["1482","1142030002008010452","","数控车床","库房平12","","CKA6150","设备","","金属切削机床","","","","","","","2004-10-10","","","1","136750","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-09","","","","","","无盘亏","","",""],["1511","1142030002008010492","","数控车床","库房平12","","CKA6150","设备","","金属切削机床","","","","","","","2005-06-20","","","1","123000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-20","","","","","","无盘亏","","",""],["1527","1142030002008010516","","数控车床","库房平12","","CKA6150","设备","","金属切削机床","","","","","","","2005-06-20","","","1","123000","教学","否","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-17","","","","","","无盘亏","","",""],["1529","1142030002008010518","","数控车床","库房平12","","CKA6150","设备","","金属切削机床","","","","","","","2005-06-20","","","1","123000","教学","否","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","011-24","","","","","","无盘亏","","",""],["2131","1142030002008016902","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","120000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-38","","","","","","无盘亏","","",""],["2135","1142030002008016906","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","120000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-42","","","","","","无盘亏","","",""],["4413","TY2012001804","","机床端专用网络适配器","办公楼北库区","","A15B-0001-C106","设备","","其他网络设备","","","","","","","2012-11-28","","","1","5000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","780-2573","","","","","","无盘亏","","盘亏",""],["4414","TY2012001805","","机床端专用网络适配器","办公楼北库区","","A15B-0001-C106","设备","","其他网络设备","","","","","","","2012-11-28","","","1","5000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","780-2574","","","","","","无盘亏","","盘亏",""],["4415","TY2012001806","","机床端专用网络适配器","办公楼北库区","","A15B-0001-C106","设备","","其他网络设备","","","","","","","2012-11-28","","","1","5000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","780-2575","","","","","","无盘亏","","盘亏",""],["4416","TY2012001807","","机床端专用网络适配器","办公楼北库区","","A15B-0001-C106","设备","","其他网络设备","","","","","","","2012-11-28","","","1","5000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","780-2576","","","","","","无盘亏","","盘亏",""],["4417","TY2012001808","","机床端专用网络适配器","办公楼北库区","","A15B-0001-C106","设备","","其他网络设备","","","","","","","2012-11-28","","","1","5000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","780-2577","","","","","","无盘亏","","盘亏",""],["4418","TY2012001809","","机床端专用网络适配器","办公楼北库区","","A15B-0001-C106","设备","","其他网络设备","","","","","","","2012-11-28","","","1","5000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","780-2578","","","","","","无盘亏","","盘亏",""],["2136","1142030002008016907","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","120000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-43","","","","","","无盘亏","","",""],["2137","1142030002008016908","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","125000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-44","","","","","","无盘亏","","",""],["2138","1142030002008016909","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2008-10-28","","","1","125000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-45","","","","","","无盘亏","","",""],["2709","1142030002009001988","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2009-12-03","","","1","129800","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-48","","","","","","无盘亏","","",""],["2711","1142030002009001990","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2009-12-03","","","1","129800","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-50","","","","","","无盘亏","","",""],["2712","1142030002009001991","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2009-12-03","","","1","129800","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-51","","","","","","无盘亏","","",""],["2713","1142030002009001992","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2009-12-03","","","1","129800","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-52","","","","","","无盘亏","","",""],["2714","1142030002009001993","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2009-12-03","","","1","129800","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-53","","","","","","无盘亏","","",""],["2715","1142030002009001994","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2009-12-03","","","1","129800","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-54","","","","","","无盘亏","","",""],["2716","1142030002009001995","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2009-12-03","","","1","129800","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-55","","","","","","无盘亏","","",""],["2718","1142030002009001997","","经济型数控车床","库房平12","","CAK508DI","设备","","金属切削机床","","","","","","","2009-12-03","","","1","161000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-72","","","","","","无盘亏","","",""],["2719","1142030002009001998","","经济型数控车床","库房平12","","CAK508DI","设备","","金属切削机床","","","","","","","2009-12-03","","","1","161000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-73","","","","","","无盘亏","","",""],["715","1142030002008008361","","综合布线费","男生宿舍楼1-110","","常规","设备","","其他网络设备","","","","","","","2002-11-26","","","1","16976","教学","否","待处置","","沙河校区","教务科","无","","","","","","","","","","沙网络-1","","","","","","无盘亏","","盘亏",""],["2723","1142030002009002002","","斜床身数控车床","库房平12","","HTC2050","设备","","金属切削机床","","","","","","","2009-12-03","","","1","224700","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-59","","","","","","无盘亏","","",""],["2743","1142030002010000056","","数控车床","库房平12","","CKA6150/1000","设备","","金属切削机床","","","","","","","2010-04-01","","","1","129800","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-76","","","","","","无盘亏","","",""],["4522","TY2013000670","","第四轴回转台加工中心升级","库房平12","","BV75立式加工中心","设备","","其他机械设备","","","","","","","2013-05-28","","","1","240000","教学","是","在用","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","21099-12","","","","","","无盘亏","","",""],["1191","1142030002008009915","","空调","库房平12","","KFR-120LW","设备","","空调机","","","","","","","2007-12-03","","","1","8600","其他","否","待处置","","沙河校区","教务科","无","","","","","","","","","","929-132","","","","","","无盘亏","","多出（盘盈）",""],["1240","1142030002008009981","","空调","办公室办公楼113","","KFR-32W","设备","","空调机","","","","","","","2007-12-03","","","1","2320","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-134","","","","","","无盘亏","","多出（盘盈）",""],["4525","TY2013000673","","冷却液处理机","库房平12","","150型","设备","","其他机械设备","","","","","","","2013-05-28","","","1","44000","教学","是","在用","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","21099-16","","","","","","无盘亏","","",""],["4669","TY2013000819","","数控车床","库房平12","","CKA6150/1000华中系统","设备","","金属切削机床","","","","","","","2013-07-01","","","1","60000","教学","是","在用","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","071199-90","","","","","","无盘亏","","",""],["Z1219","ZY2020000003","","简易羽毛球架","库房平12","","冠之路","设备","","球类设备","","","","","","","2020-09-22","","","1","2100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GJA20-12-371-003","","","","","","无盘亏","","",""],["3965","TY2011001963","","分体定频空调","办公室办公楼108","","KFR-35W/K型","设备","","空调机","","","","","","","2011-12-27","","","1","2250","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-161","","","","","","无盘亏","","多出（盘盈）",""],["3970","TY2011001968","","分体定频空调","教务科办公楼107","","KFR-35W/K型","设备","","空调机","","","","","","","2011-12-27","","","1","2250","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-166","","","","","","无盘亏","","多出（盘盈）",""],["3972","TY2011001970","","分体定频空调","打印室办公楼201","","KFR-35W/K型","设备","","空调机","","","","","","","2011-12-27","","","1","2250","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-168","","","","","","无盘亏","","多出（盘盈）",""],["3973","TY2011001971","","分体定频空调","综合管理科办公楼202","","KFR-35W/K型","设备","","空调机","","","","","","","2011-12-27","","","1","2250","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-169","","","","","","无盘亏","","多出（盘盈）",""],["3977","TY2011001975","","分体定频空调","后勤值班室平6-1","","KFR-35W/K型","设备","","空调机","","","","","","","2011-12-27","","","1","2250","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-173","","","","","","无盘亏","","多出（盘盈）",""],["3979","TY2011001977","","分体定频空调","办公室实训楼105","","KFR-35W/K型","设备","","空调机","","","","","","","2011-12-27","","","1","2250","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-175","","","","","","无盘亏","","多出（盘盈）",""],["3980","TY2011001978","","分体定频空调","办公室实训楼105","","KFR-35W/K型","设备","","空调机","","","","","","","2011-12-27","","","1","2250","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-176","","","","","","无盘亏","","多出（盘盈）",""],["4009","TY2012000015","","计算机","男生宿舍楼1-110","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2355","","","","","","无盘亏","","教室教学楼2-212",""],["4010","TY2012000016","","计算机","男生宿舍楼1-110","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2356","","","","","","无盘亏","","教室教学楼2-213",""],["4012","TY2012000018","","计算机","男生宿舍楼1-110","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2358","","","","","","无盘亏","","教室教学楼1-113",""],["4013","TY2012000019","","计算机","男生宿舍楼1-110","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2359","","","","","","无盘亏","","教室教学楼1-112",""],["4485","TY2012001994","","激光快速成型机","库房平15","","SPS350B","设备","","铸造设备","","","","","","","2012-12-18","","","1","865000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","929-191","","","","","","无盘亏","","",""],["4486","TY2012001995","","激光快速成型机","库房平15","","SPS450B","设备","","铸造设备","","","","","","","2012-12-18","","","1","965000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-23","","","","","","无盘亏","","",""],["4487","TY2012001996","","固化箱","库房平15","","GHX700","设备","","铸造设备","","","","","","","2012-12-18","","","1","10000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-24","","","","","","无盘亏","","",""],["4488","TY2012001997","","除湿机","库房平15","","YH-820B","设备","","去湿机组","","","","","","","2012-12-18","","","1","2500","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-25","","","","","","无盘亏","","",""],["4489","TY2012001998","","除湿机","库房平15","","YH-820B","设备","","去湿机组","","","","","","","2012-12-18","","","1","2500","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-26","","","","","","无盘亏","","",""],["4490","TY2012001999","","面扫描抄数机","库房平15","","RMS460","设备","","其他机械设备","","","","","","","2012-12-18","","","1","272500","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-27","","","","","","无盘亏","","",""],["4492","TY2012002001","","工业近景摄影测量系统","库房平15","","IDSS400","设备","","其他机械设备","","","","","","","2012-12-18","","","1","272500","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-29","","","","","","无盘亏","","",""],["4494","TY2012002003","","真空注形机","库房平15","","ZK550","设备","","铸造设备","","","","","","","2012-12-18","","","1","75000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-31","","","","","","无盘亏","","",""],["4495","TY2012002004","","真空注形机","库房平15","","ZK550","设备","","铸造设备","","","","","","","2012-12-18","","","1","75000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-32","","","","","","无盘亏","","",""],["4496","TY2012002005","","水幕机","库房平15","","1000*1600*1800","设备","","铸造设备","","","","","","","2012-12-18","","","1","12000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-33","","","","","","无盘亏","","",""],["4497","TY2012002006","","喷砂机","库房平15","","ZS-600","设备","","铸造设备","","","","","","","2012-12-18","","","1","9000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-34","","","","","","无盘亏","","",""],["4514","TY2013000662","","电弧喷涂设备（电弧喷涂制模机器人）","库房平15","","YR-MH00006-A00","设备","","工业机器人","","","","","","","2013-05-28","","","1","1500000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-36","","","","","","无盘亏","","",""],["4516","TY2013000664","","快速铸造系统设备","库房平15","","SMZ09-2/50LB-Y","设备","","铸造设备","","","","","","","2013-05-28","","","1","960000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-37","","","","","","无盘亏","","",""],["4028","TY2012000034","","功放","男生宿舍楼1-110","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-320","","","","","","无盘亏","","教室教学楼2-212",""],["4029","TY2012000035","","功放","男生宿舍楼1-110","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-23","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-321","","","","","","无盘亏","","教室教学楼2-213",""],["4031","TY2012000037","","功放","男生宿舍楼1-110","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-323","","","","","","无盘亏","","教室教学楼1-113",""],["4032","TY2012000038","","功放","男生宿舍楼1-110","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-324","","","","","","无盘亏","","教室教学楼1-112",""],["5416","TY2016002273","","机柜","库房平15","","纵横ZH32-61042","设备","","机柜","","","","","","","2016-09-21","","","1","2300","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","719-135","","","","","","无盘亏","","",""],["5417","TY2016002274","","机柜","库房平15","","纵横ZH32-61042","设备","","机柜","","","","","","","2016-09-21","","","1","2300","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","719-136","","","","","","无盘亏","","",""],["5544","TY2016002279","","绿板","库房平15","","定制","设备","","其他机械设备","","","","","","","2016-09-21","","","1","3000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","796-496","","","","","","无盘亏","","",""],["5545","TY2016002280","","绿板","库房平15","","定制","设备","","其他机械设备","","","","","","","2016-09-21","","","1","3000","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","796-497","","","","","","无盘亏","","",""],["6256","TY2016002298","","普通电视设备—液晶","库房平15","","康佳LED55M2600B","设备","","普通电视设备（电视机）","","","","","","","2016-09-21","","","1","4980","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","沙B01-87","","","","","","无盘亏","","",""],["6257","TY2016002299","","普通电视设备—液晶","库房平15","","康佳LED55M2600B","设备","","普通电视设备（电视机）","","","","","","","2016-09-21","","","1","4980","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","沙B01-88","","","","","","无盘亏","","",""],["Z529","1142030002009002238","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-925","","","","","","无盘亏","","",""],["Z530","1142030002009002239","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-926","","","","","","无盘亏","","",""],["Z531","1142030002009002240","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-927","","","","","","无盘亏","","",""],["Z532","1142030002009002241","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-928","","","","","","无盘亏","","",""],["Z533","1142030002009002242","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-929","","","","","","无盘亏","","",""],["Z534","1142030002009002243","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-930","","","","","","无盘亏","","",""],["Z535","1142030002009002244","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-931","","","","","","无盘亏","","",""],["4046","TY2012000052","","投影机","男生宿舍楼1-110","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-210","","","","","","无盘亏","","教室教学楼2-212",""],["4047","TY2012000053","","投影机","男生宿舍楼1-110","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-211","","","","","","无盘亏","","教室教学楼2-213",""],["4049","TY2012000055","","投影机","男生宿舍楼1-110","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-213","","","","","","无盘亏","","教室教学楼1-113",""],["4050","TY2012000056","","投影机","男生宿舍楼1-110","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","570-214","","","","","","无盘亏","","教室教学楼1-112",""],["Z536","1142030002009002245","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-932","","","","","","无盘亏","","",""],["Z537","1142030002009002246","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-933","","","","","","无盘亏","","",""],["Z538","1142030002009002247","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-934","","","","","","无盘亏","","",""],["Z539","1142030002009002248","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-935","","","","","","无盘亏","","",""],["Z540","1142030002009002249","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-936","","","","","","无盘亏","","",""],["Z541","1142030002009002250","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-937","","","","","","无盘亏","","",""],["Z542","1142030002009002251","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-938","","","","","","无盘亏","","",""],["Z543","1142030002009002252","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","32200","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-939","","","","","","无盘亏","","",""],["Z544","1142030002009002253","","变流、交直流调速系统实验装置","库房平21","","DJDK-1型","设备","","教学仪器","","","","","","","2009-12-14","","","1","23546","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-960","","","","","","无盘亏","","",""],["4027","TY2012000033","","计算机","男生宿舍楼1-110","","联想、启天M730E","设备","","台式计算机","","","","","","","2012-02-21","","","1","5850","教学","否","待处置","","沙河校区","教务科","无","","","","","","","","","","780-2372","","","","","","无盘亏","","",""],["4045","TY2012000051","","功放","男生宿舍楼1-110","","湖山 XY100","设备","","音频功率放大器设备（功放设备）","","","","","","","2012-02-21","","","1","2000","教学","否","待处置","","沙河校区","教务科","无","","","","","","","","","","796-337","","","","","","无盘亏","","",""],["4063","TY2012000069","","投影机","男生宿舍楼1-110","","富可视IN2194","设备","","A4一体机","","","","","","","2012-02-21","","","1","11930","教学","否","待处置","","沙河校区","教务科","无","","","","","","","","","","570-227","","","","","","无盘亏","","",""],["4081","TY2012000087","","控制台","男生宿舍楼1-110","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","待处置","","沙河校区","教务科","无","","","","","","","","","","796-301","","","","","","无盘亏","","",""],["4064","TY2012000070","","控制台","男生宿舍楼1-110","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-284","","","","","","无盘亏","","教室教学楼2-212",""],["4065","TY2012000071","","控制台","男生宿舍楼1-110","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-285","","","","","","无盘亏","","教室教学楼2-213",""],["4067","TY2012000073","","控制台","男生宿舍楼1-110","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-287","","","","","","无盘亏","","教室教学楼1-113",""],["4068","TY2012000074","","控制台","男生宿舍楼1-110","","1400*800*750","设备","","其他计算机","","","","","","","2012-02-21","","","1","4100","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-288","","","","","","无盘亏","","教室教学楼1-112",""],["4099","TY2012000105","","中控","男生宿舍楼1-110","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","待处置","","沙河校区","教务科","无","","","","","","","","","","796-319","","","","","","无盘亏","","",""],["Z215","1142030002008009953","","空压机组","气泵房平17","","SA152.0","设备","","教学仪器","","","","","","","2007-12-27","","","1","93000","教学","是","待处置","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","142200-03","","","","","","无盘亏","","",""],["1747","1142030002008016065","","成品S3750-48交换机","砂轮机房平16","","1AI79","设备","","交换设备","","","","","","","2008-04-18","","","1","15708","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","782-33","","","","","","无盘亏","","",""],["1749","1142030002008016067","","成品S3750-48交换机","砂轮机房平16","","1AI79","设备","","交换设备","","","","","","","2008-04-18","","","1","15708","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","782-35","","","","","","无盘亏","","",""],["1753","1142030002008016071","","成品S2026G交换机","砂轮机房平16","","3T080","设备","","交换设备","","","","","","","2008-04-18","","","1","3740","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","782-39","","","","","","无盘亏","","",""],["1755","1142030002008016073","","成品S2026G交换机","砂轮机房平16","","3T080","设备","","交换设备","","","","","","","2008-04-18","","","1","3740","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","782-41","","","","","","无盘亏","","",""],["1758","1142030002008016120","","服务器","砂轮机房平16","","M2150G3/AK117A","设备","","服务器","","","","","","","2008-06-03","","","1","12801.62","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","780-1288","","","","","","无盘亏","","",""],["1761","1142030002008016123","","服务器","砂轮机房平16","","M2150G3/AK117A","设备","","服务器","","","","","","","2008-06-03","","","1","12801.62","教学","是","待处置","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","780-1291","","","","","","无盘亏","","",""],["4916","TY2013002612","","投影机","砂轮机房平16","","富可视IN114","设备","","A4一体机","","","","","","","2013-11-27","","","1","3800","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","570-240","","","","","","无盘亏","","",""],["4917","TY2013002613","","投影机","砂轮机房平16","","富可视IN114","设备","","A4一体机","","","","","","","2013-11-27","","","1","3800","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","570-241","","","","","","无盘亏","","",""],["4918","TY2013002614","","投影机","砂轮机房平16","","富可视IN114","设备","","A4一体机","","","","","","","2013-11-27","","","1","3800","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","570-242","","","","","","无盘亏","","",""],["4919","TY2013002615","","投影机","砂轮机房平16","","富可视IN114","设备","","A4一体机","","","","","","","2013-11-27","","","1","3800","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","570-243","","","","","","无盘亏","","",""],["4938","TY2013002634","","宝利通高清视频终端","砂轮机房平16","","HDX 7000","设备","","其他终端设备","","","","","","","2013-11-27","","","1","74800","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","780-2769","","","","","","无盘亏","","",""],["4082","TY2012000088","","中控","男生宿舍楼1-110","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-302","","","","","","无盘亏","","教室教学楼2-212",""],["4083","TY2012000089","","中控","男生宿舍楼1-110","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-303","","","","","","无盘亏","","教室教学楼2-213",""],["4085","TY2012000091","","中控","男生宿舍楼1-110","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-305","","","","","","无盘亏","","教室教学楼1-113",""],["4086","TY2012000092","","中控","男生宿舍楼1-110","","艾威康MCS-500B","设备","","其他计算机","","","","","","","2012-02-21","","","1","1650","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","796-306","","","","","","无盘亏","","教室教学楼1-112",""],["4939","TY2013002635","","宝利通高清视频终端","砂轮机房平16","","HDX 7000","设备","","其他终端设备","","","","","","","2013-11-27","","","1","74800","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","780-2770","","","","","","无盘亏","","",""],["4955","TY2013002651","","长虹47寸硬屏电视","砂轮机房平16","","LED 47C","设备","","平板显示设备","","","","","","","2013-11-27","","","1","4100","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","796-397","","","","","","无盘亏","","",""],["4956","TY2013002652","","长虹47寸硬屏电视","砂轮机房平16","","LED 47C","设备","","平板显示设备","","","","","","","2013-11-27","","","1","4100","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","796-398","","","","","","无盘亏","","",""],["4961","TY2013002657","","长虹47寸硬屏电视","砂轮机房平16","","LED 47C","设备","","平板显示设备","","","","","","","2013-11-27","","","1","4100","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","796-403","","","","","","无盘亏","","",""],["4962","TY2013002658","","长虹47寸硬屏电视","砂轮机房平16","","LED 47C","设备","","平板显示设备","","","","","","","2013-11-27","","","1","4100","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","796-404","","","","","","无盘亏","","",""],["6587","TY2016000180","","除尘式砂轮机","砂轮机房平16","","MC3030","设备","","其他金属加工设备","","","","","","","2016-09-21","","","1","6719","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","093-24","","","","","","无盘亏","","",""],["6588","TY2016000181","","除尘式砂轮机","砂轮机房平16","","MC3030","设备","","其他金属加工设备","","","","","","","2016-09-21","","","1","6719","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","093-25","","","","","","无盘亏","","",""],["6589","TY2016000182","","除尘式砂轮机","砂轮机房平16","","MC3030","设备","","其他金属加工设备","","","","","","","2016-09-21","","","1","6719","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","093-26","","","","","","无盘亏","","",""],["6590","TY2016000183","","除尘式砂轮机","砂轮机房平16","","MC3030","设备","","其他金属加工设备","","","","","","","2016-09-21","","","1","6719","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","093-27","","","","","","无盘亏","","",""],["6620","TY2016000184","","磨刀机","砂轮机房平16","","GDU2","设备","","金属表面处理设备","","","","","","","2016-09-21","","","1","7145","教学","是","在用","","沙河校区","教务科","数控加工（数控铣工）专业","","","","","","","","","","210-112","","","","","","无盘亏","","",""],["4930","TY2013002626","","宝利通互动设备","砂轮机房平16","","宝利通UCBOARD","设备","","其他网络设备","","","","","","","2013-11-27","","","1","14800","教学","是","在用","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","780-2761","","","","","","无盘亏","","",""],["4942","TY2013002638","","宝利通高清视频终端","砂轮机房平16","","HDX 7000","设备","","其他终端设备","","","","","","","2013-11-27","","","1","74800","教学","是","在用","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","780-2773","","","","","","无盘亏","","",""],["4959","TY2013002655","","长虹47寸硬屏电视","砂轮机房平16","","LED 47C","设备","","平板显示设备","","","","","","","2013-11-27","","","1","4100","教学","是","在用","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","796-401","","","","","","无盘亏","","",""],["5264","TY2014000508","","台式机-电脑","教务科办公楼107","","惠普 HP 6380","设备","","台式计算机","","","","","","","2014-09-11","","","1","5750","办公","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2853","","","","","","无盘亏","","多出（盘盈）",""],["5265","TY2014000509","","台式机-电脑","教务科办公楼107","","惠普 HP 6380","设备","","台式计算机","","","","","","","2014-09-11","","","1","5750","办公","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2854","","","","","","无盘亏","","多出（盘盈）",""],["5266","TY2014000510","","台式机-电脑","教务科办公楼107","","惠普 HP 6380","设备","","台式计算机","","","","","","","2014-09-11","","","1","5750","办公","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2855","","","","","","无盘亏","","多出（盘盈）",""],["5278","TY2014000522","","台式机-电脑","办公室办公楼213","","惠普 HP 6380","设备","","台式计算机","","","","","","","2014-09-11","","","1","5750","办公","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2867","","","","","","无盘亏","","多出（盘盈）",""],["5279","TY2014000523","","台式机-电脑","办公室办公楼213","","惠普 HP 6380","设备","","台式计算机","","","","","","","2014-09-11","","","1","5750","办公","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2868","","","","","","无盘亏","","多出（盘盈）",""],["5284","TY2014000528","","台式机-电脑","办公室平2配楼101","","惠普 HP 6380","设备","","台式计算机","","","","","","","2014-09-11","","","1","5750","办公","否","在用","","沙河校区","教务科","无","","","","","","","","","","780-2873","","","","","","无盘亏","","多出（盘盈）",""],["5709","TY2016000036","","空调","办公室平4","","格力KFR-35GW","设备","","空调机","","","","","","","2016-01-04","","","1","3155","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-268","","","","","","无盘亏","","多出（盘盈）",""],["5710","TY2016000037","","空调","办公室教学楼2-234","","格力KFR-35GW","设备","","空调机","","","","","","","2016-01-04","","","1","3155","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-269","","","","","","无盘亏","","多出（盘盈）",""],["5711","TY2016000038","","空调","办公室教学楼2-224","","格力KFR-35GW","设备","","空调机","","","","","","","2016-01-04","","","1","3155","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-270","","","","","","无盘亏","","多出（盘盈）",""],["5712","TY2016000039","","空调","办公室教学楼1-134","","格力KFR-35GW","设备","","空调机","","","","","","","2016-01-04","","","1","3155","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-271","","","","","","无盘亏","","多出（盘盈）",""],["5713","TY2016000040","","空调","办公室教学楼1-124","","格力KFR-35GW","设备","","空调机","","","","","","","2016-01-04","","","1","3155","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-272","","","","","","无盘亏","","多出（盘盈）",""],["5719","TY2016000046","","空调","办公室办公楼213","","格力KFR-35GW","设备","","空调机","","","","","","","2016-01-04","","","1","3155","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-278","","","","","","无盘亏","","多出（盘盈）",""],["6954","TY2016000054","","空调","焊接实训室一平2-1","","格力KFR-120LW柜机","设备","","空调机","","","","","","","2016-01-04","","","1","9865","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-286","","","","","","无盘亏","","多出（盘盈）",""],["6955","TY2016000055","","空调","物流实训室平18","","格力KFR-120LW柜机","设备","","空调机","","","","","","","2016-01-04","","","1","9865","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-287","","","","","","无盘亏","","多出（盘盈）",""],["6959","TY2016000059","","空调","库房平12","","格力KFR-120LW柜机","设备","","空调机","","","","","","","2016-01-04","","","1","9865","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-291","","","","","","无盘亏","","多出（盘盈）",""],["6964","TY2016000064","","空调","办公室平2配楼101","","格力KFR-120LW柜机","设备","","空调机","","","","","","","2016-01-04","","","1","9865","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","929-296","","","","","","无盘亏","","多出（盘盈）",""],["4960","TY2013002656","","长虹47寸硬屏电视","砂轮机房平16","","LED 47C","设备","","平板显示设备","","","","","","","2013-11-27","","","1","4100","教学","是","在用","","沙河校区","教务科","数控加工（数控车工）专业","","","","","","","","","","796-402","","","","","","无盘亏","","",""],["Z658","1142030002010000827","","台钻","砂轮机房平16","","E512B-1","设备","","其他工程机械","","","","","","","2010-10-11","","","1","2500","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","022-32","","","","","","无盘亏","","",""],["Z659","1142030002010000828","","台钻","砂轮机房平16","","E512B-1","设备","","其他工程机械","","","","","","","2010-10-11","","","1","2500","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","022-33","","","","","","无盘亏","","",""],["Z660","1142030002010000829","","台钻","砂轮机房平16","","E512B-1","设备","","其他工程机械","","","","","","","2010-10-11","","","1","2500","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","022-34","","","","","","无盘亏","","",""],["Z663","1142030002010000832","","台钻","砂轮机房平16","","E512B-1","设备","","其他工程机械","","","","","","","2010-10-11","","","1","2500","教学","是","待处置","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","022-37","","","","","","无盘亏","","",""],["4386","TY2012001765","","电子打号机","砂轮机房平16","","C-210T","设备","","其他办公设备","","","","","","","2012-11-28","","","1","4500","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","790-124","","","","","","无盘亏","","",""],["4387","TY2012001766","","电子打号机","砂轮机房平16","","C-210T","设备","","其他办公设备","","","","","","","2012-11-28","","","1","4500","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","790-125","","","","","","无盘亏","","",""],["4398","TY2012001781","","双向精密自准直仪","砂轮机房平16","","1401AC","设备","","其他计算仪器","","","","","","","2012-11-28","","","1","14000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1474","","","","","","无盘亏","","",""],["4399","TY2012001782","","双向精密自准直仪","砂轮机房平16","","1401AC","设备","","其他计算仪器","","","","","","","2012-11-28","","","1","14000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1475","","","","","","无盘亏","","",""],["4400","TY2012001783","","双向精密自准直仪","砂轮机房平16","","1401AC","设备","","其他计算仪器","","","","","","","2012-11-28","","","1","14000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1476","","","","","","无盘亏","","",""],["4401","TY2012001784","","双向精密自准直仪","砂轮机房平16","","1401AC","设备","","其他计算仪器","","","","","","","2012-11-28","","","1","14000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1477","","","","","","无盘亏","","",""],["4402","TY2012001785","","双向精密自准直仪","砂轮机房平16","","1401AC","设备","","其他计算仪器","","","","","","","2012-11-28","","","1","14000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1478","","","","","","无盘亏","","",""],["4403","TY2012001786","","双向精密自准直仪","砂轮机房平16","","1401AC","设备","","其他计算仪器","","","","","","","2012-11-28","","","1","14000","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","740-1479","","","","","","无盘亏","","",""],["4920","TY2013002616","","投影机","砂轮机房平16","","富可视IN114","设备","","A4一体机","","","","","","","2013-11-27","","","1","3800","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","570-244","","","","","","无盘亏","","",""],["4940","TY2013002636","","宝利通高清视频终端","砂轮机房平16","","HDX 7000","设备","","其他终端设备","","","","","","","2013-11-27","","","1","74800","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","780-2771","","","","","","无盘亏","","",""],["4957","TY2013002653","","长虹47寸硬屏电视","砂轮机房平16","","LED 47C","设备","","平板显示设备","","","","","","","2013-11-27","","","1","4100","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","796-399","","","","","","无盘亏","","",""],["4958","TY2013002654","","长虹47寸硬屏电视","砂轮机房平16","","LED 47C","设备","","平板显示设备","","","","","","","2013-11-27","","","1","4100","教学","是","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","796-400","","","","","","无盘亏","","",""],["742","1142030002008008509","","交换机","砂轮机房平16","","D-LINKDES-102","设备","","交换设备","","","","","","","2003-11-26","","","1","2250","教学","否","待处置","","沙河校区","教务科","无","","","","","","","","","","沙782-01","","","","","","无盘亏","","",""],["745","1142030002008008523","","交换机","砂轮机房平16","","D-LINKDES-1032","设备","","交换设备","","","","","","","2003-11-26","","","1","3860","教学","否","待处置","","沙河校区","教务科","无","","","","","","","","","","沙B782-02","","","","","","无盘亏","","",""],["964","1142030002008009243","","空调","物流实训室平18","","KFR-120/N5","设备","","空调机","","","","","","","2006-11-02","","","1","8500","其他","否","在用","","沙河校区","教务科","数控机床装配与维修专业","","","","","","","","","","929-112","","","","","","无盘亏","","",""],["9994","2510022025000927","","触控一体机","多功能教室教学楼1-111","希沃(seewo)","D86ED","设备","","触控一体机","","","","","","","2025-11-17","","","1","63000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ25-12-202-291","","","","","","无盘亏","","多出（盘盈）",""],["9995","2510022025000928","","触控一体机","教室教学楼1-112","希沃(seewo)","D86ED","设备","","触控一体机","","","","","","","2025-11-17","","","1","63000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ25-12-202-292","","","","","","无盘亏","","多出（盘盈）",""],["9996","2510022025000929","","触控一体机","教室教学楼1-113","希沃(seewo)","D86ED","设备","","触控一体机","","","","","","","2025-11-17","","","1","63000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ25-12-202-293","","","","","","无盘亏","","多出（盘盈）",""],["9997","2510022025000930","","触控一体机","教室教学楼2-212","希沃(seewo)","D86ED","设备","","触控一体机","","","","","","","2025-11-17","","","1","63000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ25-12-202-294","","","","","","无盘亏","","多出（盘盈）",""],["9998","2510022025000931","","触控一体机","教室教学楼2-213","希沃(seewo)","D86ED","设备","","触控一体机","","","","","","","2025-11-17","","","1","63000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ25-12-202-295","","","","","","无盘亏","","多出（盘盈）",""],["10180","251002202604000023","","多功能一体机","教务打印室办公楼112","惠普(HP)","LaserJet MFP M72630dn","设备","","A3一体机","","","","","","","2026-03-03","","","1","15968","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-202-002","","","","","","无盘亏","","多出（盘盈）",""],["10185","251002202610000358","","地埋篮球架","沙河校区操场","荣健","RJ-DM-006","设备","","球类设备","","","","","","","2026-09-22","","","1","3800","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-246-006","","","","","","无盘亏","","多出（盘盈）",""],["10186","251002202610000359","","地埋篮球架","沙河校区操场","荣健","RJ-DM-006","设备","","球类设备","","","","","","","2026-09-22","","","1","3800","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-246-007","","","","","","无盘亏","","多出（盘盈）",""],["10187","251002202610000360","","地埋篮球架","沙河校区操场","荣健","RJ-DM-006","设备","","球类设备","","","","","","","2026-09-22","","","1","3800","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-246-008","","","","","","无盘亏","","多出（盘盈）",""],["10188","251002202610000361","","地埋篮球架","沙河校区操场","荣健","RJ-DM-006","设备","","球类设备","","","","","","","2026-09-22","","","1","3800","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-246-009","","","","","","无盘亏","","多出（盘盈）",""],["10189","251002202610000362","","地埋篮球架","沙河校区操场","荣健","RJ-DM-006","设备","","球类设备","","","","","","","2026-09-22","","","1","3800","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-246-010","","","","","","无盘亏","","多出（盘盈）",""],["10190","251002202610000363","","地埋篮球架","沙河校区操场","荣健","RJ-DM-006","设备","","球类设备","","","","","","","2026-09-22","","","1","3800","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-246-011","","","","","","无盘亏","","多出（盘盈）",""],["10191","251002202610000364","","乒乓球台","沙河校区操场","荣健","RJ-PPQ-003","设备","","球类设备","","","","","","","2026-09-22","","","1","2150","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-246-012","","","","","","无盘亏","","多出（盘盈）",""],["10192","251002202610000365","","乒乓球台","沙河校区操场","荣健","RJ-PPQ-003","设备","","球类设备","","","","","","","2026-09-22","","","1","2150","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-246-013","","","","","","无盘亏","","多出（盘盈）",""],["10193","251002202610000366","","乒乓球台","沙河校区操场","荣健","RJ-PPQ-003","设备","","球类设备","","","","","","","2026-09-22","","","1","2150","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-246-014","","","","","","无盘亏","","多出（盘盈）",""],["10194","251002202610000367","","乒乓球台","沙河校区操场","荣健","RJ-PPQ-003","设备","","球类设备","","","","","","","2026-09-22","","","1","2150","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-246-015","","","","","","无盘亏","","多出（盘盈）",""],["10195","251002202610000368","","足球门","沙河校区操场","荣健","RJ-ZQ-015","设备","","球类设备","","","","","","","2026-09-22","","","1","1680","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-246-016","","","","","","无盘亏","","多出（盘盈）",""],["10196","251002202610000369","","足球门","沙河校区操场","荣健","RJ-ZQ-015","设备","","球类设备","","","","","","","2026-09-22","","","1","1680","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-246-017","","","","","","无盘亏","","多出（盘盈）",""],["10210","251002202610000383","","调音台","广播室教学楼1-116","Menland","ML1202","设备","","调音台","","","","","","","2026-09-22","","","1","4500","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-031","","","","","","无盘亏","","多出（盘盈）",""],["10211","251002202610000384","","音频处理器","广播室教学楼1-116","Menland","DRT404","设备","","其他音频设备","","","","","","","2026-09-22","","","1","7200","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-032","","","","","","无盘亏","","多出（盘盈）",""],["10212","251002202610000385","","纯后级功放","广播室教学楼1-116","Menland","GU-500","设备","","音频功率放大器设备（功放设备）","","","","","","","2026-09-22","","","1","5400","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-033","","","","","","无盘亏","","多出（盘盈）",""],["10213","251002202610000386","","纯后级功放","广播室教学楼1-116","Menland","GU-500","设备","","音频功率放大器设备（功放设备）","","","","","","","2026-09-22","","","1","5400","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-034","","","","","","无盘亏","","多出（盘盈）",""],["10214","251002202610000387","","电源时序器","广播室教学楼1-116","Menland","ST510","设备","","其他电源设备","","","","","","","2026-09-22","","","1","1800","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-206-035","","","","","","无盘亏","","多出（盘盈）",""],["10215","251002202610000388","","无线话筒(手持)","广播室教学楼1-116","Menland","K-1900\nK-19手持","设备","","话筒设备","","","","","","","2026-09-22","","","1","3500","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-036","","","","","","无盘亏","","多出（盘盈）",""],["10216","251002202610000389","","无线话筒(手持)","广播室教学楼1-116","Menland","K-1900\nK-19手持","设备","","话筒设备","","","","","","","2026-09-22","","","1","3500","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-037","","","","","","无盘亏","","多出（盘盈）",""],["10217","251002202610000390","","防雨音柱","沙河校区操场","Menland","QE-860","设备","","其他音频设备","","","","","","","2026-09-22","","","1","1000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-038","","","","","","无盘亏","","多出（盘盈）",""],["10218","251002202610000391","","防雨音柱","沙河校区操场","Menland","QE-860","设备","","其他音频设备","","","","","","","2026-09-22","","","1","1000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-039","","","","","","无盘亏","","多出（盘盈）",""],["10219","251002202610000392","","防雨音柱","沙河校区操场","Menland","QE-860","设备","","其他音频设备","","","","","","","2026-09-22","","","1","1000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-040","","","","","","无盘亏","","多出（盘盈）",""],["10220","251002202610000393","","防雨音柱","沙河校区操场","Menland","QE-860","设备","","其他音频设备","","","","","","","2026-09-22","","","1","1000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-041","","","","","","无盘亏","","多出（盘盈）",""],["10221","251002202610000394","","防雨音柱","沙河校区操场","Menland","QE-860","设备","","其他音频设备","","","","","","","2026-09-22","","","1","1000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-042","","","","","","无盘亏","","多出（盘盈）",""],["10222","251002202610000395","","防雨音柱","沙河校区操场","Menland","QE-860","设备","","其他音频设备","","","","","","","2026-09-22","","","1","1000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-043","","","","","","无盘亏","","多出（盘盈）",""],["10223","251002202610000396","","防雨音柱","沙河校区操场","Menland","QE-860","设备","","其他音频设备","","","","","","","2026-09-22","","","1","1000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-044","","","","","","无盘亏","","多出（盘盈）",""],["10224","251002202610000397","","防雨音柱","沙河校区操场","Menland","QE-860","设备","","其他音频设备","","","","","","","2026-09-22","","","1","1000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-045","","","","","","无盘亏","","多出（盘盈）",""],["10225","251002202610000398","","防雨音柱","沙河校区操场","Menland","QE-860","设备","","其他音频设备","","","","","","","2026-09-22","","","1","1000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-046","","","","","","无盘亏","","多出（盘盈）",""],["10226","251002202610000399","","防雨音柱","沙河校区操场","Menland","QE-860","设备","","其他音频设备","","","","","","","2026-09-22","","","1","1000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-047","","","","","","无盘亏","","多出（盘盈）",""],["10227","251002202610000400","","防雨音柱","沙河校区操场","Menland","QE-860","设备","","其他音频设备","","","","","","","2026-09-22","","","1","1000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-048","","","","","","无盘亏","","多出（盘盈）",""],["10228","251002202610000401","","防雨音柱","沙河校区操场","Menland","QE-860","设备","","其他音频设备","","","","","","","2026-09-22","","","1","1000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-209-049","","","","","","无盘亏","","多出（盘盈）",""],["10229","251002202610000402","","移动机柜","广播室教学楼1-116","着实和顺","ZS-6632J","设备","","机柜","","","","","","","2026-09-22","","","1","2000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GSJ26-12-201-050","","","","","","无盘亏","","多出（盘盈）",""],["Z827","ZY2014000044","","瑞格心理自助系统","心灵驿站实训楼201","","BGCKJ-BZ02","设备","","心理仪器","","","","","","","2014-04-14","","","1","26000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140123","","","","","","无盘亏","","待核实",""],["Z828","ZY2014000045","","瑞格音乐放松椅-智能身心反馈型","心灵驿站实训楼201","","RG-ZNFFXT","设备","","心理仪器","","","","","","","2014-04-14","","","1","178000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140124","","","","","","无盘亏","","待核实",""],["Z829","ZY2014000046","","瑞格音乐体感系统","心灵驿站实训楼201","","RGTGD-01","设备","","心理仪器","","","","","","","2014-04-14","","","1","22000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140125","","","","","","无盘亏","","待核实",""],["Z830","ZY2014000047","","瑞格箱庭设备","心灵驿站实训楼201","","瑞格 RG-XT团体版","设备","","其他仪器仪表","","","","","","","2014-04-14","","","1","22000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140126","","","","","","无盘亏","","待核实",""],["Z831","ZY2014000048","","瑞格团体辅导工具箱","心灵驿站实训楼201","","RG-TTQC01","设备","","其他仪器仪表","","","","","","","2014-04-14","","","1","5000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140127","","","","","","无盘亏","","待核实",""],["Z832","ZY2014000049","","智能互动呐喊放松仪","心灵驿站实训楼201","","RG-标准版","设备","","心理仪器","","","","","","","2014-04-14","","","1","38600","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140128","","","","","","无盘亏","","待核实",""],["Z833","ZY2014000050","","瑞格智能心理认知调节仪","心灵驿站实训楼201","","RG-ZZREXT","设备","","心理仪器","","","","","","","2014-04-14","","","1","66000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140129","","","","","","无盘亏","","待核实",""],["Z834","ZY2014000051","","瑞格心理自助系统","心灵驿站实训楼201","","BGCKJ-BZ02","设备","","心理仪器","","","","","","","2014-04-14","","","1","26000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140130","","","","","","无盘亏","","待核实",""],["Z835","ZY2014000052","","瑞格音乐放松椅-智能身心反馈型","心灵驿站实训楼201","","RG-ZNFFXT","设备","","心理仪器","","","","","","","2014-04-14","","","1","178000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140131","","","","","","无盘亏","","待核实",""],["Z836","ZY2014000053","","瑞格音乐体感系统","心灵驿站实训楼201","","RGTGD-01","设备","","心理仪器","","","","","","","2014-04-14","","","1","22000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140132","","","","","","无盘亏","","待核实",""],["Z837","ZY2014000054","","瑞格箱庭设备","心灵驿站实训楼201","","瑞格 RG-XT团体版","设备","","其他仪器仪表","","","","","","","2014-04-14","","","1","22000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140133","","","","","","无盘亏","","待核实",""],["Z838","ZY2014000055","","瑞格团体辅导工具箱","心灵驿站实训楼201","","RG-TTQC01","设备","","其他仪器仪表","","","","","","","2014-04-14","","","1","5000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140134","","","","","","无盘亏","","待核实",""],["Z839","ZY2014000056","","智能互动呐喊放松仪","心灵驿站实训楼201","","RG-标准版","设备","","心理仪器","","","","","","","2014-04-14","","","1","38600","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140135","","","","","","无盘亏","","待核实",""],["Z840","ZY2014000057","","瑞格智能心理认知调节仪","心灵驿站实训楼201","","RG-ZZREXT","设备","","心理仪器","","","","","","","2014-04-14","","","1","66000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140136","","","","","","无盘亏","","待核实",""],["5173","TY2014000386","","音箱","心灵驿站实训楼201","","金普 JP-61","设备","","音箱","","","","","","","2014-04-14","","","1","3000","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140137","","","","","","无盘亏","","待核实",""],["5174","TY2014000387","","音箱","心灵驿站实训楼201","","金普 JP-61","设备","","音箱","","","","","","","2014-04-14","","","1","3000","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140138","","","","","","无盘亏","","待核实",""],["5175","TY2014000388","","音箱","心灵驿站实训楼201","","金普 JP-61","设备","","音箱","","","","","","","2014-04-14","","","1","3000","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140139","","","","","","无盘亏","","待核实",""],["5176","TY2014000389","","音箱","心灵驿站实训楼201","","金普 JP-61","设备","","音箱","","","","","","","2014-04-14","","","1","3000","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140140","","","","","","无盘亏","","待核实",""],["5177","TY2014000390","","功放","心灵驿站实训楼201","","科达劲威","设备","","音频功率放大器设备（功放设备）","","","","","","","2014-04-14","","","1","3000","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140141","","","","","","无盘亏","","待核实",""],["5178","TY2014000391","","交互式电子白板","心灵驿站实训楼201","","鸿合 HV-1985","设备","","电子白板","","","","","","","2014-01-30","","","1","9680","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140142","","","","","","无盘亏","","待核实",""],["5179","TY2014000392","","投影机","心灵驿站实训楼201","","LV-8235 UST","设备","","A4一体机","","","","","","","2014-01-30","","","1","10500","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140143","","","","","","无盘亏","","待核实",""],["5180","TY2014000396","","音箱","心灵驿站实训楼201","","金普 JP-61","设备","","音箱","","","","","","","2014-04-14","","","1","3000","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140144","","","","","","无盘亏","","待核实",""],["5181","TY2014000397","","音箱","心灵驿站实训楼201","","金普 JP-61","设备","","音箱","","","","","","","2014-04-14","","","1","3000","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140145","","","","","","无盘亏","","待核实",""],["5182","TY2014000398","","音箱","心灵驿站实训楼201","","金普 JP-61","设备","","音箱","","","","","","","2014-04-14","","","1","3000","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140146","","","","","","无盘亏","","待核实",""],["5183","TY2014000399","","音箱","心灵驿站实训楼201","","金普 JP-61","设备","","音箱","","","","","","","2014-04-14","","","1","3000","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140147","","","","","","无盘亏","","待核实",""],["5184","TY2014000400","","功放","心灵驿站实训楼201","","科达劲威","设备","","音频功率放大器设备（功放设备）","","","","","","","2014-04-14","","","1","3000","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140148","","","","","","无盘亏","","待核实",""],["5185","TY2014000401","","投影机","心灵驿站实训楼201","","LV-8235 UST","设备","","A4一体机","","","","","","","2014-01-30","","","1","10500","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140149","","","","","","无盘亏","","待核实",""],["5186","TY2014000402","","交互式电子白板","心灵驿站实训楼201","","鸿合 HV-1985","设备","","电子白板","","","","","","","2014-01-30","","","1","9680","其他","否","在用","","沙河校区","教务科","无","","","","","","","","","","GMXC(JD)-140150","","","","","","无盘亏","","待核实",""],["7484","TY2016000094","","电子白板","制冷电气实训室实训楼104","","斯玛特SB685","设备","","电子白板","","","","","","","2016-01-11","","","1","29000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","D-35-5","","","","","","无盘亏","","",""],["7481","TY2016000091","","电子白板","制冷综合实训室平1-1","","斯玛特SB685","设备","","电子白板","","","","","","","2016-01-11","","","1","29000","教学","否","在用","","沙河校区","教务科","无","","","","","","","","","","D-35-2","","","","","","无盘亏","","",""]],"rowno":[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,326,327,328,329,330,331,332,333,334,335,336,337,338,339,340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365,366,367,368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,394,395,396,397,398,399,400,401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,417,418,419,420,421,422,423,424,425,426,427,428,429,430,431,432,433,434,435,436,437,438,439,440,441,442,443,444,445,446,447,448,449,450,451,452,453,454,455,456,457,458,459,460,461,462,463,464,465,466,467,468,469,470,471,472,473,474,475,476,477,478,479,480,481]};</script>
+<script>
+const ROWS=DATA.rows.filter(r=>!r.some(c=>typeof c==='string'&&c.trim().startsWith('=SUM')));
+const H=DATA.headers;
+const I={};H.forEach((h,i)=>I[h]=i);
+/* 原表表头与数据列整体错开一列：序号值在第 1 列(A)，表头却标在第 2 列(B)。 */
+if(H[0]==='' && H[1]==='序号') I['序号']=0;
+const VER='v2.40 · 2026-12-30';
+const DATA_DATE='2026-12-30';
+const FOOT=document.getElementById('foot');if(FOOT)FOOT.textContent='沙河教务 · '+VER;
+document.querySelectorAll('.ver').forEach(el=>{el.textContent=el.classList.contains('count')?VER+' · 共 '+ROWS.length+' 台':VER});
+const Q=H.indexOf('后备注');
+const get=(r,k)=>{const i=I[k];return (i>=0&&r[i]!=null)?String(r[i]):''};
+const $=s=>document.querySelector(s);
+/* 备注按「资产编号|初始编号|序号」存，原表更新换行也不会串位 */
+const KEY='eq26.notes.2026.v1', OLDKEY='eq26.notes.v1';
+function rkey(r,i){const a=get(r,'资产编号').trim(),b=get(r,'初始编号').trim(),c=get(r,'序号').trim();
+  const k=[a,b,c].filter(Boolean).join('|');return k||('row'+i)}
+let notes={};
+try{const old=JSON.parse(localStorage.getItem(OLDKEY)||'{}')||{};
+  Object.keys(old).forEach(k=>{const i=+k;if(ROWS[i])notes[rkey(ROWS[i],i)]=old[k]});}catch(e){}
+try{const cur2=JSON.parse(localStorage.getItem(KEY)||'{}')||{};
+  Object.keys(cur2).forEach(k=>{notes[k]=String(cur2[k]==null?'':cur2[k]).trim()});}catch(e){}
+const noteOf=(r,i)=>{const k=rkey(r,i);if(k in notes)return notes[k];const v=(r[Q]==null?'':String(r[Q])).trim();return v};
+/* 空串 = 显式清空：键存在就用它（哪怕是空），不再回落到表里原来的备注 */
+const setNote=(r,i,v)=>{notes[rkey(r,i)]=String(v==null?'':v).trim()};
+let cur=-1, dirty=false, editing=false;
+let curProf=null,curProfLoc=null;
+
+/* 初始编号索引（不区分大小写、去空格） */
+const idxMap={};
+ROWS.forEach((r,i)=>{
+  const k=get(r,'初始编号').trim().toUpperCase();
+  if(!k)return;(idxMap[k]=idxMap[k]||[]).push(i);
+});
+const idMap={};ROWS.forEach((r,i)=>{const k=get(r,'资产编号').trim();if(k)idMap[k]=i});
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on')}
+function toast(msg){$('#err').textContent=msg}
+
+function search(){
+  const raw=$('#code').value.trim();
+  const k=raw.toUpperCase();
+  if(!raw){toast('先输入初始编号');return}
+  toast('');
+  let hits=idxMap[k]||[];
+  if(!hits.length&&idMap[raw])hits=[idMap[raw]];
+  if(!hits.length){
+    // 模糊：包含匹配
+    hits=[];
+    ROWS.forEach((r,i)=>{const v=get(r,'初始编号').toUpperCase();if(v&&v.includes(k))hits.push(i)});
+  }
+  if(!hits.length){toast('没查到「'+raw+'」，核对编号或改用资产编号');return}
+  if(hits.length===1){openDetail(hits[0]);return}
+  $('#pickTitle').textContent='找到 '+hits.length+' 台，选一台';
+  $('#pickList').innerHTML=hits.map(i=>{
+    const r=ROWS[i];
+    return '<button data-i="'+i+'"><b>'+esc(get(r,'初始编号'))+' · '+esc(get(r,'资产名称'))+'</b>'
+      +'<span>'+esc(get(r,'序号'))+' · '+esc(get(r,'现存放位置20260123'))+' · '+esc(get(r,'规格型号'))+'</span></button>';
+  }).join('');
+  $('#pickList').querySelectorAll('button').forEach(b=>b.onclick=()=>openDetail(+b.dataset.i));
+  show('#spick');
+}
+
+function field(dt,dd,wide){return '<div class="f'+(wide?' wide':'')+'"><dt>'+dt+'</dt><dd>'+dd+'</dd></div>'}
+
+function openDetail(i){
+  cur=i;editing=false;dirty=false;
+  const r=ROWS[i];
+  $('#dCode').textContent=get(r,'初始编号')||get(r,'资产编号')||('序号 '+get(r,'序号'));
+  const note=noteOf(r,i);
+  $('#fields').innerHTML=
+     field('序号',esc(get(r,'序号')))
+    +field('资产名称',esc(get(r,'资产名称')),true)
+    +field('现存放位置',esc(get(r,'现存放位置20260123')))
+    +field('规格型号',esc(get(r,'规格型号')))
+    +field('取得日期',esc(get(r,'取得日期')))
+    +field('账面价值',esc(get(r,'账面价值')))
+    +field('所属专业',esc(get(r,'所属专业')),true)
+    +field('资产状态',esc(get(r,'资产状态')))
+    +field('盘盈/盘亏',esc(get(r,'盘盈/盘亏')))
+    +(get(r,'变动项1')||get(r,'变动项2')||get(r,'变动项3')?field('变动项',esc([get(r,'变动项1'),get(r,'变动项2'),get(r,'变动项3')].filter(Boolean).join('；')),true):'')
+    +'<div class="f note wide" id="noteBox"><dt>后备注</dt><dd id="noteVal">'+(note?esc(note):'<span class="empty">（未填写）</span>')+'</dd></div>';
+  $('#edit').textContent='修改';
+  show('#s2');
+}
+
+function startEdit(){
+  if(cur<0)return;
+  editing=true;
+  const r=ROWS[cur], note=noteOf(r,cur);
+  $('#noteVal').innerHTML='<textarea id="ta" style="width:100%;min-height:56px;border:2px solid var(--accent);'
+   +'border-radius:12px;padding:10px;font:inherit;font-size:16px;line-height:1.4;resize:vertical;color:var(--ink)">'
+   +esc(note)+'</textarea>';
+  $('#edit').textContent='取消修改';
+  const ta=$('#ta');
+  ta.addEventListener('input',()=>{if(cur>=0)setNote(ROWS[cur],cur,ta.value);dirty=true;autoSave()});
+  ta.focus();
+  try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}
+}
+
+function endEdit(keep){
+  if(!editing)return;
+  editing=false;
+  if(keep){const v=$('#ta').value;$('#noteVal').innerHTML=v.trim()?esc(v):'<span class="empty">（未填写）</span>';}
+  else{$('#noteVal').innerHTML=noteOf(ROWS[cur],cur)?esc(noteOf(ROWS[cur],cur)):'<span class="empty">（未填写）</span>';}
+  $('#edit').textContent='修改';
+}
+
+function save(){
+  if(cur<0)return;
+  if(editing){
+    const v=$('#ta').value;
+    setNote(ROWS[cur],cur,v);
+  }
+  localStorage.setItem(KEY,JSON.stringify(notes));
+  dirty=false;
+  if(editing){endEdit(true)}
+  flash('#save','已保存');
+}
+function flash(sel,txt){
+  const b=$(sel),old=b.textContent;b.textContent=txt;
+  setTimeout(()=>{b.textContent=(sel==='#save'?'保存':old)},1100);
+}
+function goBack(){
+  if(editing&&dirty&&!confirm('有未保存的修改，确定返回？'))return;
+  cur=-1;dirty=false;editing=false;
+  $('#code').value='';toast('');
+  show('#s1');
+  setTimeout(()=>$('#code').focus(),80);
+}
+
+/* ---------------- xlsx 导出（无依赖） ---------------- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;
+  for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRCT[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function escXml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+  .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}
+
+/* ------------- xlsx 导出：以原表为模板，只改最后一列（AQ） -------------
+   原表整包原样回写：styles / sharedStrings / cols / sheetViews / sheet2-3 /
+   docProps / [Content_Types] / rels 全部逐字节保留，只替换有备注的那几行 AQ 单元格。 */
+const TPL_FILE='设备26-2026-480-模板.xlsx';
+let tplCache=null;
+async function templateBuf(){
+  if(tplCache)return tplCache;
+  const r=await fetch(TPL_FILE,{cache:'no-store'});
+  if(!r.ok)throw new Error('取原表模板失败（HTTP '+r.status+'）');
+  tplCache=await r.arrayBuffer();
+  return tplCache;
+}
+function sheetRowOf(i){
+  const a=DATA.rowno;
+  return (a&&a.length===DATA.rows.length)?a[i]:(i+3);
+}
+const TDU=new TextDecoder('utf-8',{ignoreBOM:true});
+function zipParse(u8){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  let e=-1,lim=Math.max(0,u8.length-66000);
+  for(let k=u8.length-22;k>=lim;k--){
+    if(u8[k]===0x50&&u8[k+1]===0x4b&&u8[k+2]===0x05&&u8[k+3]===0x06){e=k;break}
+  }
+  if(e<0)throw new Error('原表模板不是有效的 xlsx');
+  const n=dv.getUint16(e+10,true),cds=dv.getUint32(e+16,true);
+  const list=[];let p=cds;
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)throw new Error('原表模板的 zip 目录损坏');
+    const method=dv.getUint16(p+10,true);
+    const time=dv.getUint16(p+12,true),date=dv.getUint16(p+14,true);
+    const crc=dv.getUint32(p+16,true),csize=dv.getUint32(p+20,true),usize=dv.getUint32(p+24,true);
+    const nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    const lo=dv.getUint32(p+42,true);
+    const name=TDU.decode(u8.subarray(p+46,p+46+nl));
+    const lnl=dv.getUint16(lo+26,true),lel=dv.getUint16(lo+28,true);
+    const off=lo+30+lnl+lel;
+    list.push({name:name,method:method,time:time,date:date,crc:crc,csize:csize,usize:usize,
+      data:u8.subarray(off,off+csize)});
+    p+=46+nl+el+cl;
+  }
+  return list;
+}
+async function deflateRaw(bytes){
+  if(typeof CompressionStream==='undefined')return null;
+  const st=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+async function inflateRaw(bytes){
+  if(typeof DecompressionStream==='undefined')throw new Error('这台设备的浏览器不支持解压原表');
+  const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+function patchAQ(xml,map){
+  let out=xml,changed=0;
+  for(const row in map){
+    const v=map[row];
+    const reSelf=new RegExp('<c r="AQ'+row+'"([^>]*)/>');
+    const reFull=new RegExp('<c r="AQ'+row+'"([^>]*)>[\\s\\S]*?</c>');
+    if(v===''){
+      /* 页面里被清空：模板原本有内容的，就改回自闭合空 cell，保留 s 等属性 */
+      if(reSelf.test(out))continue;   // 本来就是空 cell，不动
+      const m=reFull.exec(out);
+      if(m){
+        out=out.replace(reFull,function(x,a){return '<c r="AQ'+row+'"'+String(a).replace(/\st="[^"]*"/g,'')+'/>'});
+        changed++;
+      }
+      continue;
+    }
+    const cell=(attrs)=>'<c r="AQ'+row+'"'+String(attrs).replace(/\st="[^"]*"/g,'')
+      +' t="inlineStr"><is><t xml:space="preserve">'+escXml(v)+'</t></is></c>';
+    if(reSelf.test(out)){out=out.replace(reSelf,function(m,a){return cell(a)});changed++;continue}
+    if(reFull.test(out)){out=out.replace(reFull,function(m,a){return cell(a)});changed++}
+  }
+  return {xml:out,changed:changed};
+}
+function zipBuild(entries){
+  const enc=new TextEncoder(),parts=[],dir=[];let off=0;
+  for(const e of entries){
+    const nm=enc.encode(e.name),data=e.data,method=e.method||0;
+    const csize=(e.csize==null?data.length:e.csize);
+    const usize=(e.usize==null?data.length:e.usize);
+    const flag=/[^\x00-\x7F]/.test(e.name)?0x0800:0;   /* 中文文件名：置 UTF-8 标记位，免得解压乱码 */
+    const lh=new Uint8Array(30+nm.length),dv=new DataView(lh.buffer);
+    dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,flag,true);
+    dv.setUint16(8,method,true);dv.setUint16(10,e.time||0,true);dv.setUint16(12,e.date||0,true);
+    dv.setUint32(14,e.crc,true);dv.setUint32(18,csize,true);dv.setUint32(22,usize,true);
+    dv.setUint16(26,nm.length,true);dv.setUint16(28,0,true);lh.set(nm,30);
+    parts.push(lh,data);
+    const ch=new Uint8Array(46+nm.length),cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+    cv.setUint16(8,flag,true);cv.setUint16(10,method,true);cv.setUint16(12,e.time||0,true);cv.setUint16(14,e.date||0,true);
+    cv.setUint32(16,e.crc,true);cv.setUint32(20,csize,true);cv.setUint32(24,usize,true);
+    cv.setUint16(28,nm.length,true);cv.setUint32(42,off,true);ch.set(nm,46);
+    dir.push(ch);off+=lh.length+data.length;
+  }
+  const cdSize=dir.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array(22),ev=new DataView(end.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);
+  ev.setUint32(12,cdSize,true);ev.setUint32(16,off,true);
+  return new Blob([...parts,...dir,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+async function exportXlsx(){
+  const buf=await templateBuf();
+  const ents=zipParse(new Uint8Array(buf));
+  const map={};
+  ROWS.forEach((r,i)=>{map[sheetRowOf(i)]=noteOf(r,i)});
+  const out=[];
+  for(const e of ents){
+    if(e.name==='xl/worksheets/sheet1.xml'){
+      const xml=TDU.decode(await inflateRaw(e.data));
+      const patched=patchAQ(xml,map).xml;
+      const raw=new TextEncoder().encode(patched);
+      const comp=await deflateRaw(raw);
+      if(comp&&comp.length<raw.length){
+        out.push({name:e.name,method:8,time:e.time,date:e.date,
+          crc:crc32(raw),csize:comp.length,usize:raw.length,data:comp});
+      }else{
+        out.push({name:e.name,method:0,time:e.time,date:e.date,
+          crc:crc32(raw),csize:raw.length,usize:raw.length,data:raw});
+      }
+    }else{
+      out.push(e);
+    }
+  }
+  return zipBuild(out);
+}
+async function exportNow(){
+  const n=Object.keys(notes).length;
+  if(!n&&!confirm('现在一条备注都没有，导出的表和原表一样。先去核查页给设备点「未盘亏」或填后备注，再来下载。仍要下载吗？')){
+    return false;
+  }
+  try{
+    const blob=await exportXlsx();
+    download(blob,'设备26-带后备注-'+stamp()+'.xlsx');
+    return true;
+  }catch(err){
+    alert('导出失败：'+((err&&err.message)||err)
+      +'\n\n要能读取同目录的「'+TPL_FILE+'」。请通过网址打开本页，不能直接双击本地文件。');
+    return false;
+  }
+}
+function download(blob,name){
+  const a=document.createElement('a'),u=URL.createObjectURL(blob);
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500);
+}
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* ---------------- 按所属专业（v2.26 起；原来按现存放位置） ---------------- */
+const NO_PROF='（未填专业）';
+const profMap={};
+ROWS.forEach((r,i)=>{const v=get(r,'所属专业').trim()||NO_PROF;(profMap[v]=profMap[v]||[]).push(i)});
+/* 台数多的在前；「（未填专业）」永远排最后 */
+const PROFS=Object.keys(profMap).sort((a,b)=>{
+  if(a===NO_PROF)return 1;
+  if(b===NO_PROF)return -1;
+  return profMap[b].length-profMap[a].length||a.localeCompare(b,'zh-Hans-CN');
+});
+
+function renderProfs(q){
+  const kw=(q||'').trim();
+  const list=PROFS.filter(v=>!kw||v.includes(kw));
+  $('#locList').innerHTML=list.length?list.map(v=>
+    '<button data-l="'+esc(v)+'"><b>'+esc(v)+'</b><span>'+profMap[v].length+' 台'+doneTxt(profMap[v])+'</span></button>').join('')
+    :'<div class="empty">没找到这个专业</div>';
+  $('#locList').querySelectorAll('button').forEach(b=>b.onclick=()=>openProfLoc(b.dataset.l));
+}
+function openProfs(){
+  $('#locq').value='';renderProfs('');
+  show('#sloc');
+}
+/* 某个专业下面的场地：台数降序，未填的场地垫底 */
+const NO_LOC='（未填存放位置）';
+const locOf=i=>get(ROWS[i],'现存放位置20260123').trim()||NO_LOC;
+function profLocs(prof){
+  const m={};
+  (profMap[prof]||[]).forEach(i=>{const v=locOf(i);(m[v]=m[v]||[]).push(i)});
+  return Object.keys(m).sort((a,b)=>{
+    if(a===NO_LOC)return 1;if(b===NO_LOC)return -1;
+    return m[b].length-m[a].length||a.localeCompare(b,'zh-Hans-CN');
+  }).map(k=>[k,m[k]]);
+}
+function renderProfLocs(){
+  const kw=($('#plocq').value||'').trim();
+  const list=profLocs(curProf).filter(x=>!kw||x[0].includes(kw));
+  $('#plocList').innerHTML=list.length?list.map(x=>{
+    const k=x[0],n=x[1].length;
+    const tag=LABRE.test(k)?'<span class="tag">实训室</span>'
+      :'<span class="tag" style="background:#eef1f6;color:#4a5460;border-color:#d8dee6">场地</span>';
+    return '<button data-l="'+esc(k)+'"><b>'+esc(k)+' '+tag+'</b><span>'+n+' 台'+doneTxt(x[1])+'</span></button>';
+  }).join(''):'<div class="empty">没找到这个场地</div>';
+  $('#plocList').querySelectorAll('button').forEach(b=>b.onclick=()=>openProfDev(curProf,b.dataset.l));
+}
+function openProfLoc(prof){
+  curProf=prof;curProfLoc=null;
+  $('#plocTitle').textContent=prof+' · 按场地';
+  $('#plocq').value='';renderProfLocs();
+  show('#sploc');
+}
+function openProfDev(prof,loc){
+  curProf=prof;curProfLoc=loc;editing=false;dirty=false;
+  devMode='list';devIdx=-1;$('#devDetail').hidden=true;$('#devDetail').innerHTML='';
+  $('#devList').hidden=false;
+  const idxs=(profMap[prof]||[]).filter(i=>locOf(i)===loc);
+  $('#devTitle').textContent=prof+' · '+loc+' · '+idxs.length+' 台';
+  $('#devList').innerHTML=idxs.map(i=>{
+    const r=ROWS[i];
+    return '<div class="devrow" data-row="'+i+'">'
+      +'<div class="devtop" data-i="'+i+'"><span class="devno">'+esc(get(r,'序号'))+'</span>'
+      +'<span class="devname">'+esc(get(r,'资产名称'))+'</span>'
+      +'<span class="devspec">'+esc(get(r,'初始编号')||'—')+'</span></div>'
+      +trioHtml(i)
+      +'</div>';
+  }).join('');
+  $('#devHint').hidden=true;
+  setDevActs(false);setDevBar();
+  show('#sdev');
+}
+
+/* ---------- 明细：场地页 / 核查页共用同一套字段（与初始编号详情页一致） ---------- */
+function detailFields(i){
+  const r=ROWS[i];
+  return field('序号',esc(get(r,'序号')))
+   +field('资产名称',esc(get(r,'资产名称')),true)
+   +field('现存放位置',esc(get(r,'现存放位置20260123')))
+   +field('规格型号',esc(get(r,'规格型号')))
+   +field('取得日期',esc(get(r,'取得日期')))
+   +field('账面价值',esc(get(r,'账面价值')))
+   +field('所属专业',esc(get(r,'所属专业')),true)
+    +field('资产状态',esc(get(r,'资产状态')))
+    +field('盘盈/盘亏',esc(get(r,'盘盈/盘亏')))
+    +(get(r,'变动项1')||get(r,'变动项2')||get(r,'变动项3')?field('变动项',esc([get(r,'变动项1'),get(r,'变动项2'),get(r,'变动项3')].filter(Boolean).join('；')),true):'');
+}
+function detailNoteHTML(id,val){
+  return '<div class="f note wide"><dt>后备注</dt><dd>'
+   +'<textarea id="'+id+'" class="devnote" rows="3" placeholder="点这里写后备注" enterkeyhint="done">'+esc(val)+'</textarea>'
+   +'</dd><p class="dtnhint">点框即可输入，写完点「保存」</p></div>';
+}
+let devMode='list',devIdx=-1,devScroll=0;
+/* 设备列表页进度条（v2.39）：与核查列表页同一条，位置在标题下、第一张卡上 */
+function devIdxs(){return (profMap[curProf]||[]).filter(i=>locOf(i)===curProfLoc)}
+function setDevBar(){
+  const a=devIdxs(),done=gDone(a),f=$('#devPgFill'),t=$('#devPgTxt');
+  if(f)f.style.width=(a.length?done*100/a.length:0)+'%';
+  if(t)t.textContent=done+'/'+a.length+' 已查';
+}
+/* 列表态底部只有「保存 / 更新下载」两键（左上 ‹ 就是返回）；明细态才把「返回」放回来 */
+function setDevActs(detail){
+  const b=$('#backAll');if(b)b.hidden=!detail;
+  const row=document.querySelector('#sdev .actions-row');
+  if(row){row.classList.toggle('two',!detail);row.classList.toggle('three',!!detail)}
+}
+function openDevDetail(i){
+  if(i==null||i<0)return;
+  devIdx=i;devMode='detail';
+  devScroll=$('#devList').scrollTop;
+  $('#devList').hidden=true;$('#devHint').hidden=true;
+  const pane=$('#devDetail');
+  pane.innerHTML='<div class="dtbar"><span>设备明细</span>'
+    +'<button class="btn" data-act="closedt">收起</button></div>'
+    +'<div class="grid">'+detailFields(i)+detailNoteHTML('devDNote',noteOf(ROWS[i],i))+'</div>';
+  pane.hidden=false;pane.scrollTop=0;
+  $('#devTitle').textContent=get(ROWS[i],'资产名称')||('序号 '+get(ROWS[i],'序号'));
+  setDevActs(true);
+  dirty=false;
+}
+function collapseDev(){
+  if(devIdx>=0){
+    const ta=$('#devDNote');
+    if(ta){
+      setNote(ROWS[devIdx],devIdx,ta.value);
+      try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}
+    }
+  }
+  devIdx=-1;devMode='list';
+  const pane=$('#devDetail');pane.hidden=true;pane.innerHTML='';
+  $('#devList').hidden=false;
+  $('#devTitle').textContent=(curProf||'')
+    +(curProfLoc?' · '+curProfLoc:'')
+    +' · '+((profMap[curProf]||[]).filter(i=>locOf(i)===curProfLoc).length)+' 台';
+  $('#devList').scrollTop=devScroll;
+  $('#devList').querySelectorAll('.trio').forEach(b=>{
+    const box=b.closest('.devrow');
+    if(box&&box.dataset.row!=null)paintTrio(b,+box.dataset.row);
+  });
+  setDevActs(false);setDevBar();
+  dirty=false;
+}
+function saveAll(){
+  if(curProf===null)return;
+  if(devMode==='detail'){
+    const ta=$('#devDNote');
+    if(ta)setNote(ROWS[devIdx],devIdx,ta.value);
+  }
+  flushPending();
+  try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}
+  dirty=false;editing=false;
+  $('#devList').querySelectorAll('.trio').forEach(b=>{
+    const box=b.closest('.devrow');
+    if(box&&box.dataset.row!=null)paintTrio(b,+box.dataset.row);
+  });
+  setDevBar();flash('#saveAll','已保存');
+}
+function backDev(){
+  if(devMode==='detail'){collapseDev();return}
+  if(dirty&&!confirm('有未保存的选择，确定返回？'))return;
+  editing=false;clearPending();
+  if(curProf){openProfLoc(curProf);return}   /* 设备 → 场地 */
+  show('#sloc');
+}
+
+
+/* ---------------- 按实训室 / 场地逐台核查 ---------------- */
+const LABRE=/实训室|实验室/;
+const TODAY=(()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())})();
+
+/* ---------- 三选一：未盘亏 / 盘亏 / 其他（v2.34 起，专业进、实训室进共用同一套，同一份 notes） ---------- */
+const OPT_IN='未盘亏', OPT_OUT='盘亏';
+/* 后备注里写的是什么结论：新写法「未盘亏」「盘亏」与老写法「无盘亏」「核查 日期 盘亏」一起认 */
+function noteConclusion(note){
+  const lines=String(note==null?'':note).split('\n').map(l=>l.trim());
+  if(lines.some(l=>l==='无盘亏'||l==='未盘亏'))return OPT_IN;
+  if(lines.some(l=>l==='盘亏'||/^核查 \d{4}-\d{2}-\d{2} (在位|不在位|未盘亏|盘亏)$/.test(l)))return OPT_OUT;
+  return '';
+}
+/* 显示用：三个选项谁被选中；不是结论的字一律落在「其他」 */
+function selFromNote(note){
+  const t=String(note==null?'':note).trim();
+  if(!t)return {v:'',txt:''};
+  const c=noteConclusion(t);
+  if(c)return {v:c,txt:''};
+  return {v:'other',txt:t};
+}
+/* 保存时真正写进「后备注」的字：未盘亏 / 盘亏 / 其他那段原文 */
+function noteForSel(sel){
+  if(!sel||!sel.v)return '';
+  if(sel.v===OPT_IN)return OPT_IN;
+  if(sel.v===OPT_OUT)return OPT_OUT;
+  return String(sel.txt==null?'':sel.txt).trim();
+}
+const pending={};                 /* i → {v,txt}：界面上选好了、还没点「保存」 */
+function selOf(i){return pending[i]||selFromNote(noteOf(ROWS[i],i))}
+function trioHtml(i){
+  const st=selOf(i);
+  const one=(v,t)=>'<button class="opt'+(st.v===v?' on':'')+'" data-act="pick" data-v="'+v+'" data-i="'+i+'">'+t+'</button>';
+  return '<div class="trio">'+one(OPT_IN,OPT_IN)+one(OPT_OUT,OPT_OUT)+one('other','其他')+'</div>';
+}
+function paintTrio(box,i){
+  if(!box)return;
+  const st=selOf(i);
+  box.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',b.dataset.v===st.v));
+}
+/* 「其他」的小输入框：最宽 260px，多行，最高 120px 内部滚动，预填这台当前的后备注 */
+function openOtherModal(prefill,onOk){
+  const old=document.getElementById('othModal');if(old)old.remove();
+  const w=document.createElement('div');w.className='othwrap';w.id='othModal';
+  w.innerHTML='<div class="othbox"><div class="othtitle">其他备注</div>'
+    +'<textarea id="othTxt" rows="4" placeholder="写点什么"></textarea>'
+    +'<div class="othacts"><button class="btn" data-oth="ok">确定</button>'
+    +'<button class="btn cancel" data-oth="cancel">取消</button></div></div>';
+  document.body.appendChild(w);
+  const ta=w.querySelector('#othTxt');ta.value=prefill||'';
+  const grow=()=>{ta.style.height='auto';ta.style.height=Math.max(78,Math.min(120,ta.scrollHeight+6))+'px'};
+  grow();ta.addEventListener('input',grow);
+  w.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-oth]');
+    if(!btn){if(e.target===w)w.remove();return}
+    if(btn.dataset.oth==='ok'){const v=ta.value;w.remove();onOk(v)}
+    else w.remove();
+  });
+  setTimeout(()=>{try{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}},60);
+}
+/* 点选项：只改界面，不写 notes；不立刻落表 */
+function pickOpt(i,v,anchor){
+  if(v==='other'){
+    openOtherModal(noteOf(ROWS[i],i),txt=>{
+      pending[i]={v:'other',txt:String(txt==null?'':txt).trim()};
+      dirty=true;ckDirty=true;
+      paintTrio(anchor&&anchor.closest('.trio'),i);
+    });
+    return;
+  }
+  pending[i]={v:v,txt:''};
+  dirty=true;ckDirty=true;
+  paintTrio(anchor&&anchor.closest('.trio'),i);
+}
+/* 丢掉界面上没保存的选择（点「返回」并确认时用） */
+function clearPending(){
+  Object.keys(pending).forEach(k=>delete pending[k]);
+  dirty=false;ckDirty=false;
+}
+/* 把界面上选好的写进 notes（只由「保存 / 更新下载」调） */
+function flushPending(){
+  const ks=Object.keys(pending);if(!ks.length)return 0;
+  ks.forEach(k=>{const i=+k;setNote(ROWS[i],i,noteForSel(pending[k]))});
+  try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}
+  return ks.length;
+}
+
+/* 分组：按「现存放位置」；LABRE 只做「是不是实训室」的判定，分组结果与文案无关，别动 */
+const PEND={}, GRP={};
+ROWS.forEach((r,i)=>{
+  let loc=get(r,'现存放位置20260123').trim();
+  if(!loc)loc='（未填存放位置）';
+  (GRP[loc]=GRP[loc]||[]).push(i);
+});
+const GNAMES=Object.keys(GRP).sort((a,b)=>{
+  const la=LABRE.test(a),lb=LABRE.test(b);
+  if(la!==lb)return la?-1:1;
+  if(la)return GRP[b].length-GRP[a].length||a.localeCompare(b,'zh-Hans-CN');
+  return a.localeCompare(b,'zh-Hans-CN');
+});
+let gLoc=null,gProf=null,gIdx=[],ckDirty=false;
+/* 已查 = 这台的后备注有内容（未盘亏 / 盘亏 / 其他都算查过了）；两条路径同一个判定 */
+const isChk=(r,i)=>!!noteOf(r,i).trim();
+function gDone(idxs){let n=0;idxs.forEach(i=>{if(isChk(ROWS[i],i))n++});return n}
+/* 列表右侧「N 台 · 已查 M」（v2.39）：M 由现成判定现算；0 台已查时不显示，与实训室列表页同一口径 */
+const doneTxt=a=>{const n=gDone(a);return n?' · 已查 '+n:''}
+
+function renderLabs(q){
+  const kw=(q||'').trim();
+  const list=GNAMES.filter(v=>!kw||v.indexOf(kw)>=0);
+  $('#labList').innerHTML=list.length?list.map(v=>{
+    const idxs=GRP[v],done=gDone(idxs),lab=LABRE.test(v);
+    const pend=idxs.filter(i=>PEND[i]).length;
+    return '<button data-l="'+esc(v)+'"><b>'+esc(v)
+      +(lab?' <span class="tag">实训室</span>':'')
+      +(pend?' <span class="tag warn">待核 '+pend+'</span>':'')
+      +'</b><span>'+idxs.length+' 台'+(done?' · 已查 '+done:'')+'</span></button>';
+  }).join(''):'<div class="empty">没找到这个场地</div>';
+  $('#labList').querySelectorAll('button').forEach(b=>b.onclick=()=>openLabProfs(b.dataset.l));
+}
+function openLab(){$('#labq').value='';renderLabs('');show('#slab')}
+/* 某实训室下面的专业：台数降序，「（未填专业）」垫底 */
+function labProfs(lab){
+  const m={};
+  (GRP[lab]||[]).forEach(i=>{const v=get(ROWS[i],'所属专业').trim()||NO_PROF;(m[v]=m[v]||[]).push(i)});
+  return Object.keys(m).sort((a,b)=>{
+    if(a===NO_PROF)return 1;if(b===NO_PROF)return -1;
+    return m[b].length-m[a].length||a.localeCompare(b,'zh-Hans-CN');
+  }).map(k=>[k,m[k]]);
+}
+function renderLabProfs(){
+  const kw=($('#lprofq').value||'').trim();
+  const list=labProfs(gLoc).filter(x=>!kw||x[0].includes(kw));
+  $('#lprofList').innerHTML=list.length?list.map(x=>
+    '<button data-p="'+esc(x[0])+'"><b>'+esc(x[0])+'</b><span>'+x[1].length+' 台'+doneTxt(x[1])+'</span></button>').join('')
+    :'<div class="empty">没找到这个专业</div>';
+  $('#lprofList').querySelectorAll('button').forEach(b=>b.onclick=()=>openCkSub(gLoc,b.dataset.p));
+}
+function openLabProfs(lab){
+  gLoc=lab;gProf=null;ckDirty=false;
+  $('#lprofTitle').textContent=lab+' · 按专业';
+  $('#lprofq').value='';renderLabProfs();
+  show('#slprof');
+}
+/* 只核查「这间实训室 + 这个专业」的子集 */
+function openCkSub(lab,prof){
+  gLoc=lab;gProf=prof;
+  gIdx=(GRP[lab]||[]).filter(i=>(get(ROWS[i],'所属专业').trim()||NO_PROF)===prof);
+  ckDirty=false;ckMode='list';ckDidx=-1;
+  const pn=$('#ckDetail');if(pn){pn.hidden=true;pn.innerHTML=''}
+  $('#ckList').hidden=false;
+  renderCk();show('#sck');
+}
+function openCk(l){
+  gLoc=l;gProf=null;gIdx=(GRP[l]||[]).slice();ckDirty=false;
+  ckMode='list';ckDidx=-1;
+  const pn=$('#ckDetail');if(pn){pn.hidden=true;pn.innerHTML=''}
+  $('#ckList').hidden=false;
+  renderCk();show('#sck');
+}
+/* 这一页和设备列表页同一套：一次把这一组（实训室 + 专业）的设备全列出来，每台一张卡 + 三选一 */
+function setBar(){
+  const done=gDone(gIdx);
+  $('#pgFill').style.width=(gIdx.length?done*100/gIdx.length:0)+'%';
+  $('#pgTxt').textContent=done+'/'+gIdx.length+' 已查';
+}
+/* 同设备列表页：列表态两键（左上 ‹ 返回），明细态三键 */
+function setCkActs(detail){
+  const b=$('#backCk2');if(b)b.hidden=!detail;
+  const row=document.querySelector('#sck .actions-row');
+  if(row){row.classList.toggle('two',!detail);row.classList.toggle('three',!!detail)}
+}
+function renderCk(){
+  if(!gIdx.length)return;
+  $('#ckTitle').innerHTML=esc(gLoc)+(LABRE.test(gLoc)?' <span class="tag">实训室</span>':'')+(gProf?' · '+esc(gProf):'');
+  setBar();
+  $('#ckList').innerHTML=gIdx.map(i=>{
+    const r=ROWS[i];
+    return '<div class="devrow" data-row="'+i+'">'
+      +'<div class="devtop" data-i="'+i+'"><span class="devno">'+esc(get(r,'序号'))+'</span>'
+      +'<span class="devname">'+esc(get(r,'资产名称'))+'</span>'
+      +'<span class="devspec">'+esc(get(r,'初始编号')||'—')+'</span></div>'
+      +trioHtml(i)
+      +'</div>';
+  }).join('');
+  paintCkList();
+  setCkActs(false);
+}
+function paintCkList(){
+  $('#ckList').querySelectorAll('.trio').forEach(b=>{
+    const box=b.closest('.devrow');
+    if(box&&box.dataset.row!=null)paintTrio(b,+box.dataset.row);
+  });
+}
+let ckMode='list',ckDidx=-1;
+function openCkDetail(i){
+  if(i==null||i<0)return;
+  if(ckMode==='detail')return;
+  ckDidx=i;ckMode='detail';
+  const pane=$('#ckDetail');
+  pane.innerHTML='<div class="dtbar"><span>设备明细</span>'
+    +'<button class="btn" data-act="closedt">收起</button></div>'
+    +'<div class="grid">'+detailFields(i)+detailNoteHTML('ckDNote',noteOf(ROWS[i],i))+'</div>';
+  pane.hidden=false;pane.scrollTop=0;
+  $('#ckList').hidden=true;
+  setCkActs(true);
+  ckDirty=false;
+}
+function collapseCk(){
+  if(ckDidx>=0){
+    const ta=$('#ckDNote');
+    if(ta){
+      setNote(ROWS[ckDidx],ckDidx,ta.value);
+      try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}
+    }
+  }
+  ckDidx=-1;ckMode='list';
+  const pane=$('#ckDetail');pane.hidden=true;pane.innerHTML='';
+  $('#ckList').hidden=false;
+  paintCkList();setBar();setCkActs(false);ckDirty=false;
+}
+function backLab(){
+  if(ckMode==='detail'){collapseCk();return}
+  if(ckDirty&&!confirm('有未保存的选择，确定返回？'))return;
+  ckDirty=false;dirty=false;
+  clearPending();
+  if(gProf){renderLabProfs();show('#slprof');return}   /* 核查 → 本室专业列表 */
+  renderLabs($('#labq').value);show('#slab');
+}
+
+/* ---------------- 其他不确定可备注：备注说明（localStorage）+ 照片记录（IndexedDB） ---------------- */
+const PH_DB='eq26.photos', PH_STORE='recs';
+const PHP_DRAFT='eq26.photo.draft.v1', PHP_HIST='eq26.photo.hist.v1';
+let phDBP=null, phURLs=[], phMem=[], phMemMode=false;
+const phSession=new Set();          /* 本次打开页面后新加的照片 id，用于「单独导出」 */
+let phSessionStart=Date.now();
+
+function phOpenDB(){
+  if(phDBP)return phDBP;
+  phDBP=new Promise((res,rej)=>{
+    let rq;
+    try{rq=indexedDB.open(PH_DB,1)}catch(e){rej(e);return}
+    rq.onupgradeneeded=()=>{const db=rq.result;if(!db.objectStoreNames.contains(PH_STORE))db.createObjectStore(PH_STORE,{keyPath:'id'})};
+    rq.onsuccess=()=>res(rq.result);
+    rq.onerror=()=>rej(rq.error||new Error('打开本地相册失败'));
+  });
+  return phDBP;
+}
+function phStore(mode){return phOpenDB().then(db=>db.transaction(PH_STORE,mode).objectStore(PH_STORE))}
+function phUseMem(reason){
+  if(!phMemMode){phMemMode=true;console.warn('照片存储降到内存：',reason)}
+}
+async function phAll(){
+  if(phMemMode)return phMem.slice();
+  try{
+    const st=await phStore('readonly');
+    return await new Promise((res,rej)=>{const r=st.getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)});
+  }catch(e){phUseMem(e);return phMem.slice()}
+}
+async function phPut(rec){
+  if(phMemMode){phMem=phMem.filter(r=>r.id!==rec.id).concat([rec]);return}
+  try{
+    const st=await phStore('readwrite');
+    await new Promise((res,rej)=>{const r=st.put(rec);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)});
+  }catch(e){phUseMem(e);phMem=phMem.filter(r=>r.id!==rec.id).concat([rec])}
+}
+async function phDelete(id){
+  if(phMemMode){phMem=phMem.filter(r=>r.id!==id);return}
+  try{
+    const st=await phStore('readwrite');
+    await new Promise((res,rej)=>{const r=st.delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)});
+  }catch(e){phUseMem(e);phMem=phMem.filter(r=>r.id!==id)}
+}
+const phId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+const phP2=n=>String(n).padStart(2,'0');
+const phTime=t=>{const d=new Date(t);return phP2(d.getMonth()+1)+'-'+phP2(d.getDate())+' '+phP2(d.getHours())+':'+phP2(d.getMinutes())};
+const phStamp=t=>{const d=new Date(t);return d.getFullYear()+phP2(d.getMonth()+1)+phP2(d.getDate())+'-'+phP2(d.getHours())+phP2(d.getMinutes())};
+
+/* ---- 文字：本机草稿 + 历次「添加更新」的存档 ---- */
+function phTxtLoad(){try{$('#phTxt').value=localStorage.getItem(PHP_DRAFT)||''}catch(e){}}
+function phTxtDraft(){try{localStorage.setItem(PHP_DRAFT,$('#phTxt').value)}catch(e){}}
+function phHist(){try{return JSON.parse(localStorage.getItem(PHP_HIST)||'[]')||[]}catch(e){return []}}
+function phHistSave(a){try{localStorage.setItem(PHP_HIST,JSON.stringify(a))}catch(e){}}
+function phTxtExport(mode){
+  const cur=($('#phTxt').value||'').trim();
+  let entries;
+  if(mode==='add'){
+    const h=phHist();
+    if(cur)h.push({t:Date.now(),text:cur});
+    phHistSave(h);entries=h.slice();
+    if(!entries.length){alert('还没有内容，先写点东西再导出');return}
+  }else{
+    if(!cur){alert('还没有内容，先写点东西再导出');return}
+    entries=[{t:Date.now(),text:cur}];
+  }
+  const body=entries.map(e=>'【'+new Date(e.t).toLocaleString('zh-CN')+'】\n'+e.text).join('\n\n------------------------------\n\n');
+  download(new Blob(['\ufeff'+body],{type:'text/plain;charset=utf-8'}),'备注说明-'+phStamp(Date.now())+'.txt');
+}
+
+/* ---- 照片 ---- */
+function phPickImg(file){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{URL.revokeObjectURL(u);res(img)};
+    img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('这张图打不开'))};
+    img.src=u;
+  });
+}
+async function phCompress(file){
+  const img=await phPickImg(file);
+  const max=1600;
+  const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
+  const k=Math.min(1,max/Math.max(iw,ih));
+  const w=Math.max(1,Math.round(iw*k)),h=Math.max(1,Math.round(ih*k));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  cv.getContext('2d').drawImage(img,0,0,w,h);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.82));
+  return blob||file;
+}
+async function phAddFiles(list){
+  try{
+    const arr=[...list].filter(f=>f&&f.type&&/^image\//.test(f.type));
+    if(!arr.length){alert('没拿到图片，重试一次或改用相册');return}
+    if(!window.indexedDB)phUseMem('no indexedDB');
+    const note=($('#phTxt').value||'').trim();
+    let n=0,base=Date.now(),lastErr='';
+    for(const f of arr){
+      let blob=f;
+      try{blob=await phCompress(f)}catch(e){lastErr=e&&e.message||String(e)}
+      const rec={id:phId()+'-'+n,note,time:base+n*1000,img:blob};
+      try{await phPut(rec);phSession.add(rec.id);n++}
+      catch(e){lastErr=e&&e.message||String(e)}
+    }
+    await phRender();
+    if(!n){alert('没能存下这张照片：'+(lastErr||'原因不明'));return}
+    const lb=$('#phAdd'),old=lb.textContent;
+    lb.textContent='已存 '+n+' 张';
+    setTimeout(()=>{lb.textContent=old},1200);
+  }catch(e){alert('加照片出错：'+(e&&e.message||e))}
+}
+let phRenderSeq=0;
+async function phRender(){
+  const seq=++phRenderSeq;
+  const recs=(await phAll()).sort((a,b)=>b.time-a.time);
+  if(seq!==phRenderSeq)return;          /* 有更新的渲染在跑，这次丢弃，免得两头像互相撤 URL */
+  const old=phURLs;phURLs=[];
+  if(!recs.length){
+    $('#phList').innerHTML='<div class="empty">还没有照片，点「拍照/相册」加一张</div>';
+    old.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});
+    return;
+  }
+  const html=recs.map(r=>{
+    const u=URL.createObjectURL(r.img);phURLs.push(u);
+    return '<div class="phitem" data-id="'+esc(r.id)+'">'
+      +'<img class="phthumb" src="'+u+'" alt="">'
+      +'<div class="phmeta"><span class="phtime">'+phTime(r.time)+'</span>'
+      +'<div class="phnote">'+esc((r.note||'（无备注说明）').slice(0,30))+'</div></div></div>';
+  }).join('');
+  $('#phList').innerHTML=html;
+  $('#phList').querySelectorAll('.phitem').forEach(el=>el.onclick=()=>phDetail(el.dataset.id));
+  /* 先换上新图再撤销旧 URL，避免正显示的那张被打断 */
+  old.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});
+}
+async function phDetail(id){
+  const recs=await phAll();const r=recs.find(x=>x.id===id);if(!r)return;
+  const u=URL.createObjectURL(r.img);
+  const m=document.createElement('div');m.className='phmodal';m.id='phModal';
+  m.innerHTML='<img src="'+u+'" alt="">'
+    +'<textarea id="phmNote" placeholder="备注说明（可改）">'+esc(r.note||'')+'</textarea>'
+    +'<div class="phmacts"><button class="btn" id="phmSave">保存</button>'
+    +'<button class="btn" id="phmDel">删除这张</button>'
+    +'<button class="btn cancel" id="phmClose">关闭</button></div>';
+  document.body.appendChild(m);
+  const close=()=>{try{URL.revokeObjectURL(u)}catch(e){};m.remove();phRender()};
+  $('#phmClose').onclick=close;
+  $('#phmSave').onclick=async()=>{r.note=($('#phmNote').value||'').trim();await phPut(r);close()};
+  $('#phmDel').onclick=async()=>{
+    if(!confirm('删掉这张照片？只删本机这张，已导出的不受影响。'))return;
+    await phDelete(r.id);phSession.delete(r.id);close();
+  };
+}
+function phDos(ms){
+  const d=new Date(ms);
+  const time=(((d.getHours()&31)<<11)|((d.getMinutes()&63)<<5)|((d.getSeconds()/2)|0))&0xFFFF;
+  const date=((((d.getFullYear()-1980)&127)<<9)|(((d.getMonth()+1)&15)<<5)|(d.getDate()&31))&0xFFFF;
+  return {time,date};
+}
+const phSafe=s=>String(s||'').replace(/[\\/:*?"<>|\s]+/g,'').slice(0,20);
+const phCsv=v=>{const t=String(v==null?'':v);return /[",\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+async function phExportZip(mode){
+  const all=(await phAll()).sort((a,b)=>b.time-a.time);
+  const recs=(mode==='session')?all.filter(r=>phSession.has(r.id)):all;
+  if(!recs.length){alert(mode==='session'?'这次还没有新加的照片':'还没有照片，先拍一张再导出');return}
+  const ents=[],rows=[['备注','文件名','时间']];
+  for(let k=0;k<recs.length;k++){
+    const r=recs[k];
+    const nm='photos/'+String(k+1).padStart(3,'0')+'_'+phStamp(r.time)+'.jpg';
+    const buf=new Uint8Array(await r.img.arrayBuffer());
+    const dt=phDos(r.time);
+    ents.push({name:nm,method:0,time:dt.time,date:dt.date,data:buf,crc:crc32(buf),csize:buf.length,usize:buf.length});
+    rows.push([r.note||'',nm,new Date(r.time).toLocaleString('zh-CN')]);
+  }
+  const csv='\ufeff'+rows.map(r=>r.map(phCsv).join(',')).join('\r\n');
+  const cb=new TextEncoder().encode(csv);
+  const dd=phDos(Date.now());
+  ents.push({name:'备注.csv',method:0,time:dd.time,date:dd.date,data:cb,crc:crc32(cb),csize:cb.length,usize:cb.length});
+  const raw=await zipBuild(ents).arrayBuffer();
+  download(new Blob([raw],{type:'application/zip'}),'账外记录-'+phStamp(Date.now())+'.zip');
+}
+async function phClearPics(){
+  const recs=await phAll();
+  if(!recs.length){alert('现在没有照片');return}
+  if(!confirm('清屏会把 '+recs.length+' 张照片一起删掉，已导出的不受影响。确定清掉吗？'))return;
+  for(const r of recs)await phDelete(r.id);
+  phSession.clear();
+  await phRender();
+}
+/* ---- 二次选择：底部弹出（拍照/相册用 <label for> 原生唤起，iOS 才弹得出来） ---- */
+function phMenu(title,items){
+  const m=document.createElement('div');m.className='phmodal';m.id='phMenu';
+  m.innerHTML='<div class="phsheet"><div class="phshtitle">'+esc(title)+'</div>'
+    +items.map((it,i)=>it.for
+      ?'<label class="btn" for="'+it.for+'" data-i="'+i+'">'+esc(it.label)+'</label>'
+      :'<button class="btn" data-i="'+i+'">'+esc(it.label)+'</button>').join('')
+    +'<button class="btn cancel" data-i="-1">取消</button></div>';
+  document.body.appendChild(m);
+  m.querySelectorAll('[data-i]').forEach(el=>{
+    el.onclick=()=>{
+      const i=+el.dataset.i;
+      /* label 要点：先删掉面板，label 已不在文档里，浏览器就不再跑它的默认动作（唤起 input[type=file]），
+         表现就是点了没反应。所以 label 必须让默认动作先走，再异步收面板。 */
+      if(el.tagName==='LABEL'){
+        setTimeout(()=>{if(document.body.contains(m))m.remove()},0);
+        return;
+      }
+      m.remove();
+      setTimeout(()=>{if(i>=0&&items[i]&&items[i].act)items[i].act()},10);
+    };
+  });
+  m.onclick=e=>{if(e.target===m)m.remove()};
+}
+function openPhoto(){
+  phTxtLoad();
+  phRender();
+  show('#sphoto');
+}
+/* 事件 */
+$('#go').onclick=search;
+$('#code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
+$('#edit').onclick=()=>{editing?endEdit(false):startEdit()};
+$('#save').onclick=save;
+$('#dl').onclick=async()=>{
+  if(editing&&dirty)save();
+  if(await exportNow())flash('#dl','已下载');
+};
+$('#back').onclick=goBack;
+$('#back2').onclick=goBack;
+$('#backPick').onclick=()=>{show('#s1');setTimeout(()=>$('#code').focus(),80)};
+$('#locBtn').onclick=openProfs;
+$('#backPloc').onclick=()=>{renderProfs($('#locq').value);show('#sloc')};
+$('#plocq').addEventListener('input',()=>renderProfLocs());
+$('#backLprof').onclick=()=>{renderLabs($('#labq').value);show('#slab')};
+$('#lprofq').addEventListener('input',()=>renderLabProfs());
+$('#backLoc').onclick=()=>{show('#s1');setTimeout(()=>$('#code').focus(),80)};
+$('#locq').addEventListener('input',e=>renderProfs(e.target.value));
+$('#backDev').onclick=backDev;
+$('#backAll').onclick=backDev;
+$('#devList').addEventListener('click',e=>{
+  const opt=e.target.closest('.trio .opt');
+  if(opt){pickOpt(+opt.dataset.i,opt.dataset.v,opt);return}
+  const t=e.target.closest('.devtop');
+  if(t&&t.dataset.i!=null)openDevDetail(+t.dataset.i);
+});
+$('#devDetail').addEventListener('click',e=>{
+  if(devMode!=='detail')return;
+  if(e.target.closest('[data-act="closedt"]')||e.target.closest('.dtbar'))collapseDev();
+});
+$('#saveAll').onclick=saveAll;
+$('#dlAll').onclick=async()=>{if(dirty)saveAll();if(await exportNow())flash('#dlAll','已下载')};
+let autoT=0;
+function autoSave(){
+  clearTimeout(autoT);
+  autoT=setTimeout(()=>{
+    try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}
+    dirty=false;ckDirty=false;
+  },350);
+}
+$('#devList').addEventListener('input',e=>{
+  if(!e.target.classList.contains('devnote'))return;
+  const i=+e.target.dataset.i;setNote(ROWS[i],i,e.target.value);
+  dirty=true;autoSave();
+});
+$('#devDetail').addEventListener('input',e=>{
+  if(e.target.id!=='devDNote')return;
+  if(devIdx>=0)setNote(ROWS[devIdx],devIdx,e.target.value);
+  dirty=true;autoSave();
+});
+$('#ckDetail').addEventListener('input',e=>{
+  if(e.target.id!=='ckDNote')return;
+  if(ckDidx>=0)setNote(ROWS[ckDidx],ckDidx,e.target.value);
+  ckDirty=true;autoSave();
+});
+$('#labBtn').onclick=openLab;
+$('#stockBtn').onclick=openPhoto;
+$('#backPhoto').onclick=()=>{show('#s1');setTimeout(()=>$('#code').focus(),80)};
+
+/* 备注说明 */
+$('#phTxtFocus').onclick=()=>{const t=$('#phTxt');t.focus();t.setSelectionRange(t.value.length,t.value.length)};
+$('#phTxtClear').onclick=()=>{$('#phTxt').value='';phTxtDraft();$('#phTxt').focus()};
+$('#phTxt').addEventListener('input',phTxtDraft);
+$('#phTxtSave').onclick=()=>phMenu('文字导出',[
+  {label:'添加更新（含以前保存的）',act:()=>phTxtExport('add')},
+  {label:'单独导出（只导本次）',act:()=>phTxtExport('only')}
+]);
+
+/* 照片 */
+$('#phAdd').onclick=()=>phMenu('加照片',[
+  {label:'拍照',for:'phCamIn'},
+  {label:'从相册选',for:'phPickIn'}
+]);
+$('#phPicSave').onclick=()=>phMenu('照片导出',[
+  {label:'添加更新（本机全部照片）',act:()=>phExportZip('all')},
+  {label:'单独导出（只导本次新加的）',act:()=>phExportZip('session')}
+]);
+$('#phPicClear').onclick=phClearPics;
+
+/* 先把选中的文件复制成普通数组，再清空 input —— 直接读 e.target.files 再清空，Safari 里这个列表会跟着变空 */
+function phOnPick(e){
+  const box=e.target;
+  const files=box.files?[...box.files]:[];
+  box.value='';
+  const mm=document.getElementById('phMenu');if(mm)mm.remove(); /* 双保险：残留面板一起收掉 */
+  if(files.length)phAddFiles(files);
+  else alert('没选到照片（选择器返回空），再点一次。');
+}
+$('#phCamIn').addEventListener('change',phOnPick);
+$('#phPickIn').addEventListener('change',phOnPick);
+
+$('#backLab').onclick=()=>{show('#s1');setTimeout(()=>$('#code').focus(),80)};
+$('#labq').addEventListener('input',e=>renderLabs(e.target.value));
+$('#backCk').onclick=backLab;
+$('#backCk2').onclick=backLab;
+/* 这一页的口径和设备列表页一样：点「保存」才写，切页不自动写 */
+$('#saveCk').onclick=()=>{
+  if(ckMode==='detail'){
+    const ta=$('#ckDNote');
+    if(ta)setNote(ROWS[ckDidx],ckDidx,ta.value);
+  }
+  flushPending();
+  try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}
+  dirty=false;ckDirty=false;
+  paintCkList();setBar();
+  flash('#saveCk','已保存');
+};
+$('#dlCk').onclick=async()=>{
+  if(ckMode==='detail'){const ta=$('#ckDNote');if(ta)setNote(ROWS[ckDidx],ckDidx,ta.value)}
+  flushPending();
+  try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}
+  dirty=false;ckDirty=false;
+  paintCkList();setBar();
+  if(await exportNow())flash('#dlCk','已下载');
+};
+$('#sck').addEventListener('click',e=>{
+  const opt=e.target.closest('.trio .opt');
+  if(opt){pickOpt(+opt.dataset.i,opt.dataset.v,opt);return}
+  if(e.target.closest('[data-act="closedt"]')||(ckMode==='detail'&&e.target.closest('.dtbar'))){collapseCk();return}
+});
+/* 点卡片顶行（序号/名称/初始编号）打开明细，明细上「收起」回来 */
+$('#ckList').addEventListener('click',e=>{
+  const t=e.target.closest('.devtop');
+  if(t&&t.dataset.i!=null)openCkDetail(+t.dataset.i);
+});
+/* 字多的地方（大标题、长按钮）：按实际宽度缩字号，保证不换行、不截断 */
+function fitOne(el,min){
+  if(!el)return;
+  el.style.fontSize='';
+  let fs=parseFloat(getComputedStyle(el).fontSize)||20,guard=0;
+  while(el.scrollWidth>el.clientWidth&&fs>(min||10)&&guard++<60){fs-=0.5;el.style.fontSize=fs.toFixed(1)+'px'}
+}
+function fitTexts(){
+  fitOne($('#h1'),14);
+  fitOne($('#stockBtn'),10);
+  fitOne($('#go'),12);
+  ['#ssTotal','#ssMoney','#ssProf','#ssLab'].forEach(s=>fitOne($(s),13));
+}
+/* 首页汇总块（v2.33）：四个数全部从内嵌数据现算，换母表自动跟着走，别写死 */
+function renderSum(){
+  let money=0;
+  const profs=new Set(), labs=new Set();
+  ROWS.forEach(r=>{
+    const v=parseFloat(get(r,'账面价值').replace(/[^0-9.]/g,''));
+    if(isFinite(v))money+=v;
+    const p=get(r,'所属专业').trim();
+    if(p&&p!=='无')profs.add(p);
+    const l=get(r,'现存放位置20260123').trim();
+    if(LABRE.test(l))labs.add(l);
+  });
+  const set=(s,t)=>{const el=$(s);if(el)el.textContent=t};
+  set('#ssTotal',ROWS.length+' 台');
+  set('#ssMoney','¥'+(money/10000).toFixed(1)+' 万');
+  set('#ssProf',profs.size+' 个');
+  set('#ssLab',labs.size+' 个');
+}
+renderSum();
+fitTexts();
+window.addEventListener('resize',fitTexts);
+setTimeout(()=>$('#code').focus(),120);
+</script>
+</body>
+</html>
