@@ -511,7 +511,7 @@ const H=DATA.headers;
 const I={};H.forEach((h,i)=>I[h]=i);
 /* 原表表头与数据列整体错开一列：序号值在第 1 列(A)，表头却标在第 2 列(B)。 */
 if(H[0]==='' && H[1]==='序号') I['序号']=0;
-const VER='v2.41 · 2026-12-30';
+const VER='v2.42 · 2026-12-31';
 const DATA_DATE='2026-12-30';
 const FOOT=document.getElementById('foot');if(FOOT)FOOT.textContent='沙河教务 · '+VER;
 document.querySelectorAll('.ver').forEach(el=>{el.textContent=el.classList.contains('count')?VER+' · 共 '+ROWS.length+' 台':VER});
@@ -643,9 +643,9 @@ function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRCT[(c^u8[i])
 function escXml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
   .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}
 
-/* ------------- xlsx 导出：以原表为模板，只改最后一列（AQ） -------------
+/* ------------- xlsx 导出：以原表为模板，只改最后一列（W） -------------
    原表整包原样回写：styles / sharedStrings / cols / sheetViews / sheet2-3 /
-   docProps / [Content_Types] / rels 全部逐字节保留，只替换有备注的那几行 AQ 单元格。 */
+   docProps / [Content_Types] / rels 全部逐字节保留，只替换有备注的那几行 W 单元格。 */
 const TPL_FILE='设备26-2026-480-模板.xlsx';
 let tplCache=null;
 async function templateBuf(){
@@ -695,23 +695,23 @@ async function inflateRaw(bytes){
   const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
   return new Uint8Array(await new Response(st).arrayBuffer());
 }
-function patchAQ(xml,map){
+function patchW(xml,map){
   let out=xml,changed=0;
   for(const row in map){
     const v=map[row];
-    const reSelf=new RegExp('<c r="AQ'+row+'"([^>]*)/>');
-    const reFull=new RegExp('<c r="AQ'+row+'"([^>]*)>[\\s\\S]*?</c>');
+    const reSelf=new RegExp('<c r="W'+row+'"([^>]*)/>');
+    const reFull=new RegExp('<c r="W'+row+'"([^>]*)>[\\s\\S]*?</c>');
     if(v===''){
       /* 页面里被清空：模板原本有内容的，就改回自闭合空 cell，保留 s 等属性 */
       if(reSelf.test(out))continue;   // 本来就是空 cell，不动
       const m=reFull.exec(out);
       if(m){
-        out=out.replace(reFull,function(x,a){return '<c r="AQ'+row+'"'+String(a).replace(/\st="[^"]*"/g,'')+'/>'});
+        out=out.replace(reFull,function(x,a){return '<c r="W'+row+'"'+String(a).replace(/\st="[^"]*"/g,'')+'/>'});
         changed++;
       }
       continue;
     }
-    const cell=(attrs)=>'<c r="AQ'+row+'"'+String(attrs).replace(/\st="[^"]*"/g,'')
+    const cell=(attrs)=>'<c r="W'+row+'"'+String(attrs).replace(/\st="[^"]*"/g,'')
       +' t="inlineStr"><is><t xml:space="preserve">'+escXml(v)+'</t></is></c>';
     if(reSelf.test(out)){out=out.replace(reSelf,function(m,a){return cell(a)});changed++;continue}
     if(reFull.test(out)){out=out.replace(reFull,function(m,a){return cell(a)});changed++}
@@ -753,7 +753,7 @@ async function exportXlsx(){
   for(const e of ents){
     if(e.name==='xl/worksheets/sheet1.xml'){
       const xml=TDU.decode(await inflateRaw(e.data));
-      const patched=patchAQ(xml,map).xml;
+      const patched=patchW(xml,map).xml;
       const raw=new TextEncoder().encode(patched);
       const comp=await deflateRaw(raw);
       if(comp&&comp.length<raw.length){
@@ -1021,15 +1021,20 @@ function openOtherModal(prefill,onOk){
 }
 /* 点选项：只改界面，不写 notes；不立刻落表 */
 function pickOpt(i,v,anchor){
+  const cur=selOf(i);
   if(v==='other'){
     openOtherModal(noteOf(ROWS[i],i),txt=>{
-      pending[i]={v:'other',txt:String(txt==null?'':txt).trim()};
+      const t=String(txt==null?'':txt).trim();
+      /* 点「其他」清空文字再确定 = 取消选择 */
+      pending[i]=t?{v:'other',txt:t}:{v:'',txt:''};
       dirty=true;ckDirty=true;
       paintTrio(anchor&&anchor.closest('.trio'),i);
     });
     return;
   }
-  pending[i]={v:v,txt:''};
+  /* 再点一次已经选中的按键 = 取消这次选择（v2.42） */
+  if(cur&&cur.v===v){ pending[i]={v:'',txt:''}; }
+  else { pending[i]={v:v,txt:''}; }
   dirty=true;ckDirty=true;
   paintTrio(anchor&&anchor.closest('.trio'),i);
 }
